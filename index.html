@@ -229,4 +229,30 @@
     const addon = new Addon();
     let currentOptions = {};
 
-    async function
+    async function loadAndCalculate() {
+      const statusEl = document.getElementById("status");
+      try {
+        statusEl.textContent = "Fetching positions from Wealthica...";
+        const positions = await addon.api.getPositions(currentOptions);
+        renderReport(positions);
+        statusEl.textContent = `Updated ${new Date().toLocaleTimeString()}`;
+      } catch (err) {
+        statusEl.textContent = `Error: ${err.message}`;
+      }
+    }
+
+    addon.on("init", (options) => {
+      currentOptions = options || {};
+      loadAndCalculate();
+    });
+
+    addon.on("update", (options) => {
+      currentOptions = { ...currentOptions, ...(options || {}) };
+      loadAndCalculate();
+    });
+
+    addon.on("reload", loadAndCalculate);
+    document.getElementById("refresh-btn").addEventListener("click", loadAndCalculate);
+  </script>
+</body>
+</html>
