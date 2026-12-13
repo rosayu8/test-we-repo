@@ -93,8 +93,8 @@
       "ZUAG.F":  0.09,
 
       // Broker / Custodian Internal Security Codes
-      "05089L":  0.35, // AVANTIS CIBC GLBL S/C ETF (CAGE.TO)
-      "28749S":  0.11, // GLB X HIGH INT SVGS-A ETF (CASH.TO)
+      "05089L":  0.35,
+      "28749S":  0.11,
 
       // TD e-Series Mutual Funds
       "TDB900":  0.22,
@@ -128,12 +128,11 @@
       "VT":      0.07
     };
 
-    // Fallback name-substring rules for funds with no ticker symbol (e.g., group RRSP / DCPP funds)
     var NAME_MER_RULES = [
       { match: "BLK LP INDEX 2040", mer: 0.46 },
       { match: "BLK LP INDEX 2050", mer: 0.46 },
-      { match: "AVANTIS CIBC GLBL", mer: 0.35 },
-      { match: "GLB X HIGH INT SVGS", mer: 0.11 }
+      { match: "AVANTIS CIBC",      mer: 0.35 },
+      { match: "HIGH INT SVGS",     mer: 0.11 }
     ];
 
     var INDIVIDUAL_STOCKS = new Set([
@@ -145,8 +144,9 @@
 
     var NORMALIZED_MER = {};
     Object.keys(MER_MAP).forEach(function (ticker) {
-      NORMALIZED_MER[ticker.toUpperCase()] = MER_MAP[ticker];
-      var base = ticker.split(".")[0].toUpperCase();
+      var clean = ticker.toUpperCase().trim();
+      NORMALIZED_MER[clean] = MER_MAP[ticker];
+      var base = clean.split(".")[0];
       if (!(base in NORMALIZED_MER)) {
         NORMALIZED_MER[base] = MER_MAP[ticker];
       }
@@ -154,31 +154,44 @@
 
     var NORMALIZED_STOCKS = new Set();
     INDIVIDUAL_STOCKS.forEach(function (s) {
-      NORMALIZED_STOCKS.add(s.toUpperCase());
-      NORMALIZED_STOCKS.add(s.split(".")[0].toUpperCase());
+      var clean = s.toUpperCase().trim();
+      NORMALIZED_STOCKS.add(clean);
+      NORMALIZED_STOCKS.add(clean.split(".")[0]);
     });
 
-    function lookupMer(security) {
-      var sym = ((security && security.symbol) || "").toUpperCase().trim();
-      var exCode = ((security && security.exchange_code) || "").toUpperCase().trim();
+    function cleanStr(val) {
+      return String(val || "").replace(/\s+/g, " ").toUpperCase().trim();
+    }
+
+    // Accepts the entire position object so it checks both pos.security and top-level pos fields
+    function lookupMer(pos) {
+      var sec = pos.security || {};
+      var sym = cleanStr(sec.symbol || pos.symbol);
+      var exCode = cleanStr(sec.exchange_code || pos.exchange_code);
       var withSuffix = exCode ? sym + "." + exCode : sym;
+      var alnumSym = sym.replace(/[^A-Z0-9]/g, "");
 
       // 1. Exact ticker / broker code match
       if (sym && (withSuffix in NORMALIZED_MER)) return { mer: NORMALIZED_MER[withSuffix], status: "etf" };
       if (sym && (sym in NORMALIZED_MER)) return { mer: NORMALIZED_MER[sym], status: "etf" };
+      if (alnumSym && (alnumSym in NORMALIZED_MER)) return { mer: NORMALIZED_MER[alnumSym], status: "etf" };
 
       // 2. Individual stock check
       if (sym && (NORMALIZED_STOCKS.has(withSuffix) || NORMALIZED_STOCKS.has(sym))) {
         return { mer: 0, status: "stock" };
       }
 
-      // 3. Name / alias substring fallback (handles symbol-less funds like BLK LP Index 2040/2050)
+      // 3. Name / alias / symbol substring fallback
       var candidates = [
-        (security && security.name) || ""
-      ].concat((security && security.aliases) || []);
+        sec.name,
+        pos.name,
+        sec.symbol,
+        pos.symbol
+      ].concat(sec.aliases || []);
 
       for (var i = 0; i < candidates.length; i++) {
-        var upperName = String(candidates[i]).toUpperCase();
+        var upperName = cleanStr(candidates[i]);
+        if (!upperName) continue;
         for (var j = 0; j < NAME_MER_RULES.length; j++) {
           if (upperName.indexOf(NAME_MER_RULES[j].match) !== -1) {
             return { mer: NAME_MER_RULES[j].mer, status: "etf" };
@@ -202,11 +215,11 @@
 
       var rows = (positions || [])
         .map(function (pos) {
-          var sym = (pos.security && pos.security.symbol) || "—";
-          var name = (pos.security && pos.security.name) || "";
+          var sym = (pos.security && pos.security.symbol) || pos.symbol || "—";
+          var name = (pos.security && pos.security.name) || pos.name || "";
           var curr = (pos.currency || (pos.security && pos.security.currency) || "cad").toUpperCase();
           var mv = Number(pos.market_value || 0);
-          var lookup = lookupMer(pos.security);
+          var lookup = lookupMer(pos);
           var annualFee = mv * (lookup.mer / 100);
 
           if (!totalsByCurr[curr]) totalsByCurr[curr] = { mv: 0, fee: 0 };
