@@ -1,16 +1,18 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-type" content="text/html; charset=utf-8" />
   <title>Portfolio MER & Fee Analyzer</title>
+  <script type="text/javascript" src="https://unpkg.com/@wealthica/wealthica.js@1.0.11/dist/addon.min.js"></script>
   <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
   <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/underscore.js/1.9.1/underscore-min.js"></script>
-  <script type="text/javascript" src="https://unpkg.com/@wealthica/wealthica.js@1.0.11/dist/addon.min.js"></script>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 16px; color: #1f2937; }
     .toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
     button { padding: 8px 14px; background: #1a73e8; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: 500; }
-    button:hover { background: #1557b0; }
+    button:hover:not(:disabled) { background: #1557b0; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
     .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 18px; }
     .card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; }
     .card-label { font-size: 12px; color: #64748b; text-transform: uppercase; }
@@ -25,7 +27,7 @@
 </head>
 <body>
   <div class="toolbar">
-    <button id="refresh-btn">Recalculate Fees</button>
+    <button type="button" disabled="disabled" id="refresh-btn">Recalculate Fees</button>
     <span id="status">Waiting for Wealthica...</span>
   </div>
 
@@ -62,10 +64,8 @@
     <tbody id="holdings-body"></tbody>
   </table>
 
-  <script>
-    // Annual MER / Expense Ratio (%) for ETFs & Mutual Funds in your list.
-    // Individual equities default to 0.00% automatically.
-    const MER_MAP = {
+  <script type="text/javascript">
+    var MER_MAP = {
       // Canadian All-in-One & Equity/Bond ETFs
       "CAGE.TO": 0.35,
       "CASH.TO": 0.11,
@@ -124,34 +124,32 @@
       "VT":      0.07
     };
 
-    // Individual stocks (explicitly 0% MER so they aren't flagged as missing)
-    const INDIVIDUAL_STOCKS = new Set([
+    var INDIVIDUAL_STOCKS = new Set([
       "ACN", "ADBE", "ASML", "BABA", "BYDDY", "CCO.TO", "CNR.TO", "CP.TO",
       "CSU.TO", "DOL.TO", "EADSY", "ENB.TO", "GOOGL", "LMN.V", "META",
       "MSFT", "NVDA", "PNG.V", "RDDT", "RTX", "SU.TO", "TD.TO", "TM",
       "TSM", "UNH", "V"
     ]);
 
-    // Build normalized lookup table (supports both "VGRO" and "VGRO.TO")
-    const NORMALIZED_MER = {};
-    for (const [ticker, mer] of Object.entries(MER_MAP)) {
-      NORMALIZED_MER[ticker.toUpperCase()] = mer;
-      const base = ticker.split(".")[0].toUpperCase();
+    var NORMALIZED_MER = {};
+    Object.keys(MER_MAP).forEach(function (ticker) {
+      NORMALIZED_MER[ticker.toUpperCase()] = MER_MAP[ticker];
+      var base = ticker.split(".")[0].toUpperCase();
       if (!(base in NORMALIZED_MER)) {
-        NORMALIZED_MER[base] = mer;
+        NORMALIZED_MER[base] = MER_MAP[ticker];
       }
-    }
+    });
 
-    const NORMALIZED_STOCKS = new Set();
-    for (const s of INDIVIDUAL_STOCKS) {
+    var NORMALIZED_STOCKS = new Set();
+    INDIVIDUAL_STOCKS.forEach(function (s) {
       NORMALIZED_STOCKS.add(s.toUpperCase());
       NORMALIZED_STOCKS.add(s.split(".")[0].toUpperCase());
-    }
+    });
 
     function lookupMer(security) {
-      const sym = (security?.symbol || "").toUpperCase().trim();
-      const exCode = (security?.exchange_code || "").toUpperCase().trim();
-      const withSuffix = exCode ? `${sym}.${exCode}` : sym;
+      var sym = ((security && security.symbol) || "").toUpperCase().trim();
+      var exCode = ((security && security.exchange_code) || "").toUpperCase().trim();
+      var withSuffix = exCode ? sym + "." + exCode : sym;
 
       if (withSuffix in NORMALIZED_MER) return { mer: NORMALIZED_MER[withSuffix], status: "etf" };
       if (sym in NORMALIZED_MER) return { mer: NORMALIZED_MER[sym], status: "etf" };
@@ -161,98 +159,124 @@
       return { mer: 0, status: "unknown" };
     }
 
-    const fmtMoney = (val, curr = "CAD") =>
-      new Intl.NumberFormat("en-CA", { style: "currency", currency: curr.toUpperCase() }).format(val);
+    function fmtMoney(val, curr) {
+      return new Intl.NumberFormat("en-CA", {
+        style: "currency",
+        currency: (curr || "CAD").toUpperCase()
+      }).format(val);
+    }
 
     function renderReport(positions) {
-      const tbody = document.getElementById("holdings-body");
-      tbody.innerHTML = "";
+      var $tbody = $("#holdings-body").empty();
+      var totalsByCurr = {};
 
-      const totalsByCurr = {};
-
-      const rows = (positions || [])
-        .map((pos) => {
-          const sym = pos.security?.symbol || "UNKNOWN";
-          const name = pos.security?.name || "";
-          const curr = (pos.currency || pos.security?.currency || "cad").toUpperCase();
-          const mv = Number(pos.market_value || 0);
-          const { mer, status } = lookupMer(pos.security);
-          const annualFee = mv * (mer / 100);
+      var rows = (positions || [])
+        .map(function (pos) {
+          var sym = (pos.security && pos.security.symbol) || "UNKNOWN";
+          var name = (pos.security && pos.security.name) || "";
+          var curr = (pos.currency || (pos.security && pos.security.currency) || "cad").toUpperCase();
+          var mv = Number(pos.market_value || 0);
+          var lookup = lookupMer(pos.security);
+          var annualFee = mv * (lookup.mer / 100);
 
           if (!totalsByCurr[curr]) totalsByCurr[curr] = { mv: 0, fee: 0 };
           totalsByCurr[curr].mv += mv;
           totalsByCurr[curr].fee += annualFee;
 
-          return { sym, name, curr, mv, mer, annualFee, status };
+          return {
+            sym: sym,
+            name: name,
+            curr: curr,
+            mv: mv,
+            mer: lookup.mer,
+            annualFee: annualFee,
+            status: lookup.status
+          };
         })
-        .sort((a, b) => b.annualFee - a.annualFee || b.mv - a.mv);
+        .sort(function (a, b) {
+          return b.annualFee - a.annualFee || b.mv - a.mv;
+        });
 
-      for (const r of rows) {
-        const tr = document.createElement("tr");
-        let merCell = `${r.mer.toFixed(2)}%`;
-        if (r.status === "stock") merCell = `<span class="badge-stock">0.00% (Stock)</span>`;
-        if (r.status === "unknown") merCell = `<span class="badge-missing">0.00% (Unmapped)</span>`;
+      rows.forEach(function (r) {
+        var merCell = r.mer.toFixed(2) + "%";
+        if (r.status === "stock") merCell = '<span class="badge-stock">0.00% (Stock)</span>';
+        if (r.status === "unknown") merCell = '<span class="badge-missing">0.00% (Unmapped)</span>';
 
-        tr.innerHTML = `
-          <td><strong>${r.sym}</strong></td>
-          <td>${r.name}</td>
-          <td>${r.curr}</td>
-          <td>${fmtMoney(r.mv, r.curr)}</td>
-          <td>${merCell}</td>
-          <td><strong>${fmtMoney(r.annualFee, r.curr)}</strong></td>
-        `;
-        tbody.appendChild(tr);
-      }
+        var $tr = $("<tr></tr>");
+        $tr.append($("<td></td>").html("<strong>" + _.escape(r.sym) + "</strong>"));
+        $tr.append($("<td></td>").text(r.name));
+        $tr.append($("<td></td>").text(r.curr));
+        $tr.append($("<td></td>").text(fmtMoney(r.mv, r.curr)));
+        $tr.append($("<td></td>").html(merCell));
+        $tr.append($("<td></td>").html("<strong>" + fmtMoney(r.annualFee, r.curr) + "</strong>"));
+        $tbody.append($tr);
+      });
 
-      // Display summary cards per currency present (e.g., CAD and USD)
-      const currencies = Object.keys(totalsByCurr);
-      document.getElementById("total-value").innerHTML = currencies
-        .map((c) => `${fmtMoney(totalsByCurr[c].mv, c)} <small>${c}</small>`)
-        .join("<br>");
+      var currencies = Object.keys(totalsByCurr);
+      $("#total-value").html(currencies.map(function (c) {
+        return fmtMoney(totalsByCurr[c].mv, c) + " <small>" + c + "</small>";
+      }).join("<br>") || "—");
 
-      document.getElementById("total-fee").innerHTML = currencies
-        .map((c) => `${fmtMoney(totalsByCurr[c].fee, c)}/yr <small>${c}</small>`)
-        .join("<br>");
+      $("#total-fee").html(currencies.map(function (c) {
+        return fmtMoney(totalsByCurr[c].fee, c) + "/yr <small>" + c + "</small>";
+      }).join("<br>") || "—");
 
-      document.getElementById("monthly-fee").innerHTML = currencies
-        .map((c) => `${fmtMoney(totalsByCurr[c].fee / 12, c)}/mo <small>${c}</small>`)
-        .join("<br>");
+      $("#monthly-fee").html(currencies.map(function (c) {
+        return fmtMoney(totalsByCurr[c].fee / 12, c) + "/mo <small>" + c + "</small>";
+      }).join("<br>") || "—");
 
-      document.getElementById("weighted-mer").innerHTML = currencies
-        .map((c) => {
-          const pct = totalsByCurr[c].mv > 0 ? (totalsByCurr[c].fee / totalsByCurr[c].mv) * 100 : 0;
-          return `${pct.toFixed(3)}% <small>${c}</small>`;
-        })
-        .join("<br>");
+      $("#weighted-mer").html(currencies.map(function (c) {
+        var pct = totalsByCurr[c].mv > 0 ? (totalsByCurr[c].fee / totalsByCurr[c].mv) * 100 : 0;
+        return pct.toFixed(3) + "% <small>" + c + "</small>";
+      }).join("<br>") || "—");
     }
 
-    const addon = new Addon();
-    let currentOptions = {};
+    var addon, addonOptions;
 
-    async function loadAndCalculate() {
-      const statusEl = document.getElementById("status");
-      try {
-        statusEl.textContent = "Fetching positions from Wealthica...";
-        const positions = await addon.api.getPositions(currentOptions);
-        renderReport(positions);
-        statusEl.textContent = `Updated ${new Date().toLocaleTimeString()}`;
-      } catch (err) {
-        statusEl.textContent = `Error: ${err.message}`;
+    $(function () {
+      addon = new Addon();
+
+      function getQueryFromOptions(options) {
+        if (!options) return {};
+        return {
+          from: options.dateRangeFilter && options.dateRangeFilter[0],
+          to: options.dateRangeFilter && options.dateRangeFilter[1],
+          groups: options.groupsFilter,
+          institutions: options.institutionsFilter,
+          investments: options.investmentsFilter === "all" ? null : options.investmentsFilter
+        };
       }
-    }
 
-    addon.on("init", (options) => {
-      currentOptions = options || {};
-      loadAndCalculate();
+      function loadAndCalculate() {
+        $("#refresh-btn").attr("disabled", "disabled");
+        $("#status").text("Fetching positions from Wealthica...");
+
+        addon.api.getPositions(getQueryFromOptions(addonOptions))
+          .then(function (positions) {
+            renderReport(positions);
+            $("#status").text("Updated " + new Date().toLocaleTimeString());
+          })
+          .catch(function (err) {
+            $("#status").text("Error: " + (err.message || err));
+          })
+          .finally(function () {
+            $("#refresh-btn").removeAttr("disabled");
+          });
+      }
+
+      addon.on("init", function (options) {
+        addonOptions = options;
+        $("#refresh-btn").removeAttr("disabled");
+        loadAndCalculate();
+      }).on("update", function (options) {
+        addonOptions = _.extend(addonOptions, options);
+        loadAndCalculate();
+      }).on("reload", function () {
+        loadAndCalculate();
+      });
+
+      $("#refresh-btn").on("click", loadAndCalculate);
     });
-
-    addon.on("update", (options) => {
-      currentOptions = { ...currentOptions, ...(options || {}) };
-      loadAndCalculate();
-    });
-
-    addon.on("reload", loadAndCalculate);
-    document.getElementById("refresh-btn").addEventListener("click", loadAndCalculate);
   </script>
 </body>
 </html>
