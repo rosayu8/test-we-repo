@@ -92,6 +92,10 @@
       "ZEB.TO":  0.28,
       "ZUAG.F":  0.09,
 
+      // Broker / Custodian Internal Security Codes
+      "05089L":  0.35, // AVANTIS CIBC GLBL S/C ETF (CAGE.TO)
+      "28749S":  0.11, // GLB X HIGH INT SVGS-A ETF (CASH.TO)
+
       // TD e-Series Mutual Funds
       "TDB900":  0.22,
       "TDB902":  0.28,
@@ -124,6 +128,14 @@
       "VT":      0.07
     };
 
+    // Fallback name-substring rules for funds with no ticker symbol (e.g., group RRSP / DCPP funds)
+    var NAME_MER_RULES = [
+      { match: "BLK LP INDEX 2040", mer: 0.46 },
+      { match: "BLK LP INDEX 2050", mer: 0.46 },
+      { match: "AVANTIS CIBC GLBL", mer: 0.35 },
+      { match: "GLB X HIGH INT SVGS", mer: 0.11 }
+    ];
+
     var INDIVIDUAL_STOCKS = new Set([
       "ACN", "ADBE", "ASML", "BABA", "BYDDY", "CCO.TO", "CNR.TO", "CP.TO",
       "CSU.TO", "DOL.TO", "EADSY", "ENB.TO", "GOOGL", "LMN.V", "META",
@@ -151,11 +163,29 @@
       var exCode = ((security && security.exchange_code) || "").toUpperCase().trim();
       var withSuffix = exCode ? sym + "." + exCode : sym;
 
-      if (withSuffix in NORMALIZED_MER) return { mer: NORMALIZED_MER[withSuffix], status: "etf" };
-      if (sym in NORMALIZED_MER) return { mer: NORMALIZED_MER[sym], status: "etf" };
-      if (NORMALIZED_STOCKS.has(withSuffix) || NORMALIZED_STOCKS.has(sym)) {
+      // 1. Exact ticker / broker code match
+      if (sym && (withSuffix in NORMALIZED_MER)) return { mer: NORMALIZED_MER[withSuffix], status: "etf" };
+      if (sym && (sym in NORMALIZED_MER)) return { mer: NORMALIZED_MER[sym], status: "etf" };
+
+      // 2. Individual stock check
+      if (sym && (NORMALIZED_STOCKS.has(withSuffix) || NORMALIZED_STOCKS.has(sym))) {
         return { mer: 0, status: "stock" };
       }
+
+      // 3. Name / alias substring fallback (handles symbol-less funds like BLK LP Index 2040/2050)
+      var candidates = [
+        (security && security.name) || ""
+      ].concat((security && security.aliases) || []);
+
+      for (var i = 0; i < candidates.length; i++) {
+        var upperName = String(candidates[i]).toUpperCase();
+        for (var j = 0; j < NAME_MER_RULES.length; j++) {
+          if (upperName.indexOf(NAME_MER_RULES[j].match) !== -1) {
+            return { mer: NAME_MER_RULES[j].mer, status: "etf" };
+          }
+        }
+      }
+
       return { mer: 0, status: "unknown" };
     }
 
@@ -172,7 +202,7 @@
 
       var rows = (positions || [])
         .map(function (pos) {
-          var sym = (pos.security && pos.security.symbol) || "UNKNOWN";
+          var sym = (pos.security && pos.security.symbol) || "—";
           var name = (pos.security && pos.security.name) || "";
           var curr = (pos.currency || (pos.security && pos.security.currency) || "cad").toUpperCase();
           var mv = Number(pos.market_value || 0);
@@ -238,13 +268,15 @@
 
       function getQueryFromOptions(options) {
         if (!options) return {};
-        return {
-          from: options.dateRangeFilter && options.dateRangeFilter[0],
-          to: options.dateRangeFilter && options.dateRangeFilter[1],
-          groups: options.groupsFilter,
-          institutions: options.institutionsFilter,
-          investments: options.investmentsFilter === "all" ? null : options.investmentsFilter
-        };
+        var query = {};
+        if (options.dateRangeFilter && options.dateRangeFilter[0]) query.from = options.dateRangeFilter[0];
+        if (options.dateRangeFilter && options.dateRangeFilter[1]) query.to = options.dateRangeFilter[1];
+        if (options.groupsFilter) query.groups = options.groupsFilter;
+        if (options.institutionsFilter) query.institutions = options.institutionsFilter;
+        if (options.investmentsFilter && options.investmentsFilter !== "all") {
+          query.investments = options.investmentsFilter;
+        }
+        return query;
       }
 
       function loadAndCalculate() {
