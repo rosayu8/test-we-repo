@@ -32,7 +32,7 @@
       margin-bottom: 14px;
       flex-wrap: wrap;
     }
-    button, select, input[type="search"] {
+    button, select, input[type="search"], input[type="number"] {
       padding: 6px 11px;
       font-size: 13px;
       border-radius: 6px;
@@ -88,6 +88,8 @@
     }
     .filter-bar input[type="search"] { min-width: 170px; flex: 1; }
     .chk-label { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text); cursor: pointer; user-select: none; }
+    .fx-box { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text); }
+    .fx-box input[type="number"] { width: 74px; padding: 4px 7px; font-size: 12px; text-align: right; }
 
     .top-panel {
       background: var(--surface);
@@ -247,6 +249,14 @@
     <select id="inst-filter"><option value="">All Institutions</option></select>
     <select id="curr-filter"><option value="">All Currencies</option></select>
     <label class="chk-label">
+      <input type="checkbox" id="convert-cad-chk" checked="checked" />
+      Display in CAD
+    </label>
+    <span class="fx-box" title="Live USD to CAD rate (Bank of Canada / Frankfurter)">
+      USD/CAD:
+      <input type="number" id="fx-rate-input" step="0.0001" min="0.5" max="3.0" value="1.4428" />
+    </span>
+    <label class="chk-label">
       <input type="checkbox" id="hide-zero-chk" checked="checked" />
       Hide 0% MER stocks
     </label>
@@ -281,6 +291,39 @@
     var NAME_MER_RULES = [];
     var NORMALIZED_MER = {};
     var NORMALIZED_DETAILS = {};
+    var usdToCadRate = 1.4428;
+    var fxSourceLabel = "default";
+
+    function fetchUsdCadRate() {
+      return $.getJSON("https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json?recent=1")
+        .then(function (data) {
+          var obs = data && data.observations && data.observations[0];
+          var val = obs && obs.FXUSDCAD && parseFloat(obs.FXUSDCAD.v);
+          if (val && val > 0) {
+            usdToCadRate = val;
+            fxSourceLabel = "BoC " + (obs.d || "");
+            $("#fx-rate-input").val(val.toFixed(4));
+            return val;
+          }
+          return $.Deferred().reject().promise();
+        })
+        .catch(function () {
+          return $.getJSON("https://api.frankfurter.dev/v1/latest?base=USD&symbols=CAD")
+            .then(function (data) {
+              var val = data && data.rates && parseFloat(data.rates.CAD);
+              if (val && val > 0) {
+                usdToCadRate = val;
+                fxSourceLabel = "ECB " + (data.date || "");
+                $("#fx-rate-input").val(val.toFixed(4));
+                return val;
+              }
+              return usdToCadRate;
+            })
+            .catch(function () {
+              return usdToCadRate;
+            });
+        });
+    }
 
     function applyMerConfig(cfg) {
       var data = cfg || {};
@@ -455,6 +498,7 @@
             instName: "Other",
             acctType: "Other",
             acctCategory: "taxable",
+            origCurr: defaultCurr,
             curr: defaultCurr,
             mv: mv,
             mer: lookup.mer,
@@ -479,6 +523,7 @@
               instName: instName,
               acctType: classified.type,
               acctCategory: classified.category,
+              origCurr: curr,
               curr: curr,
               mv: mv,
               mer: lookup.mer,
@@ -502,7 +547,7 @@
 
       var types = _.uniq(slices.map(function (s) { return s.acctType; })).sort();
       var insts = _.uniq(slices.map(function (s) { return s.instName; })).sort();
-      var currs = _.uniq(slices.map(function (s) { return s.curr; })).sort();
+      var currs = _.uniq(slices.map(function (s) { return s.origCurr; })).sort();
 
       $("#type-filter").html('<option value="">All Account Types</option>' +
         types.map(function (v) { return '<option value="' + _.escape(v) + '">' + _.escape(v) + '</option>'; }).join(""));
@@ -618,7 +663,22 @@
     }
 
     function render() {
-      var allSlices = normalizeSlices(rawPositions, rawInstitutions);
+      var convertToCad = $("#convert-cad-chk").is(":checked");
+      var parsedFx = parseFloat($("#fx-rate-input").val());
+      var activeFx = parsedFx && parsedFx > 0 ? parsedFx : usdToCadRate;
+
+      var allSlices = normalizeSlices(rawPositions, rawInstitutions).map(function (s) {
+        if (convertToCad && s.origCurr === "USD") {
+          return _.extend({}, s, {
+            curr: "CAD",
+            mv: s.mv * activeFx,
+            fee: s.fee * activeFx,
+            div: s.div * activeFx
+          });
+        }
+        return s;
+      });
+
       var query = cleanStr($("#search-input").val());
       var selType = $("#type-filter").val();
       var selInst = $("#inst-filter").val();
@@ -628,7 +688,7 @@
       var kpiSlices = allSlices.filter(function (s) {
         if (selType && s.acctType !== selType) return false;
         if (selInst && s.instName !== selInst) return false;
-        if (selCurr && s.curr !== selCurr) return false;
+        if (selCurr && s.origCurr !== selCurr) return false;
         if (query && cleanStr(s.sym + " " + s.name).indexOf(query) === -1) return false;
         return true;
       });
@@ -737,12 +797,15 @@
               : '<span class="share-txt">0.00%</span>';
 
             var sharePct = currFeePool > 0 ? (r.fee / currFeePool) * 100 : 0;
+            var currBadge = r.origCurr !== r.curr
+              ? '<span class="pill pill-warn" title="Converted from ' + _.escape(r.origCurr) + ' @ ' + activeFx.toFixed(4) + '">' + _.escape(r.origCurr) + '→CAD</span>'
+              : '<span class="pill">' + _.escape(r.curr) + '</span>';
 
             var $row = $('<tr class="child-row' + (hasHoldings ? ' has-holdings' : '') + '"></tr>')
               .attr("data-rkey", rKey);
             $row.html(
               '<td class="left"><div class="sec-sym">' + _.escape(r.sym) + hldPill + '</div><div class="sec-name" title="' + _.escape(r.name) + '">' + _.escape(r.name) + '</div></td>' +
-              '<td class="left">' + _.escape(r.instName) + ' <span class="pill">' + _.escape(r.curr) + '</span></td>' +
+              '<td class="left">' + _.escape(r.instName) + ' ' + currBadge + '</td>' +
               '<td>' + fmtMoney(r.mv, r.curr) + '</td>' +
               '<td>' + merBadge + '</td>' +
               '<td><strong>' + fmtMoney(r.fee, r.curr) + '</strong></td>' +
@@ -766,7 +829,7 @@
 
               var drawerHtml = '<tr class="holdings-drawer"><td colspan="8">' +
                 '<table class="sub-holdings-table">' +
-                  '<thead><tr><th class="left">Ticker</th><th class="left">Underlying Holding</th><th>Fund Weight</th><th>Your Exposure</th></tr></thead>' +
+                  '<thead><tr><th class="left">Ticker</th><th class="left">Underlying Holding</th><th>Fund Weight</th><th>Your Exposure (' + _.escape(r.curr) + ')</th></tr></thead>' +
                   '<tbody>' + subRows + '</tbody>' +
                 '</table>' +
               '</td></tr>';
@@ -800,13 +863,14 @@
 
       function loadAndCalculate() {
         $("#refresh-btn").attr("disabled", "disabled");
-        $("#status").text("Fetching MER config and positions...");
+        $("#status").text("Fetching MER config, FX rate, and positions...");
 
         var query = getQueryFromOptions(addonOptions);
         Promise.all([
           $.getJSON("./mer-data.json?t=" + Date.now()),
           addon.api.getPositions(query),
-          addon.api.getInstitutions(query)
+          addon.api.getInstitutions(query),
+          fetchUsdCadRate()
         ])
           .then(function (results) {
             applyMerConfig(results[0]);
@@ -814,7 +878,7 @@
             rawInstitutions = results[2] || [];
             populateFilterDropdowns(normalizeSlices(rawPositions, rawInstitutions));
             render();
-            $("#status").text("Updated " + new Date().toLocaleTimeString());
+            $("#status").text("Updated " + new Date().toLocaleTimeString() + " • USD/CAD " + usdToCadRate.toFixed(4) + " (" + fxSourceLabel + ")");
           })
           .catch(function (err) {
             $("#status").text("Error: " + (err.statusText || err.message || err));
@@ -863,8 +927,8 @@
         render();
       });
 
-      $("#search-input").on("input", render);
-      $("#type-filter, #inst-filter, #curr-filter, #hide-zero-chk").on("change", render);
+      $("#search-input, #fx-rate-input").on("input", render);
+      $("#type-filter, #inst-filter, #curr-filter, #hide-zero-chk, #convert-cad-chk").on("change", render);
 
       addon.on("init", function (options) {
         addonOptions = options;
