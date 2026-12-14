@@ -1,23 +1,24 @@
 {
   "defaultRate": 0.0,
-  "accountRates": {
-    "example:wealthsimple:cash": 2.75
-  },
+  "accountRates": {},
   "rules": [
+    {
+      "institution": "EQ Bank",
+      "rate": 3.0
+    },
+    {
+      "institution": "Wealthsimple",
+      "accountName": "Savings",
+      "rate": 3.0
+    },
     {
       "institution": "Wealthsimple",
       "accountName": "Cash",
-      "rate": 2.75
+      "rate": 1.25
     },
     {
       "institution": "Interactive Brokers",
-      "currency": "USD",
-      "rate": 3.83
-    },
-    {
-      "institution": "Interactive Brokers",
-      "currency": "CAD",
-      "rate": 2.45
+      "rate": 0.0
     }
   ]
 }
