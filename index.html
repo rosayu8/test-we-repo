@@ -46,6 +46,13 @@
       cursor: pointer;
     }
     button.primary:hover:not(:disabled) { background: var(--primary-hover); }
+    button.secondary {
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    button.secondary:hover { background: #e2e8f0; }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
     .seg-group {
       display: inline-flex;
@@ -95,7 +102,7 @@
       border-radius: 8px;
       margin-bottom: 12px;
     }
-    .filter-bar input[type="search"] { min-width: 180px; flex: 1; }
+    .filter-bar input[type="search"] { min-width: 170px; flex: 1; }
     .chk-label { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text); cursor: pointer; user-select: none; }
 
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -120,32 +127,24 @@
     }
     tr.group-header:hover { background: #e0e7ff; }
     tr.group-header td { padding: 9px 10px; border-top: 1px solid #c7d2fe; border-bottom: 1px solid #c7d2fe; }
-    .chevron { display: inline-block; width: 14px; font-size: 11px; color: var(--primary); }
+    .chevron { display: inline-block; width: 15px; font-size: 11px; color: var(--primary); }
 
     .sec-sym { font-weight: 700; font-size: 13px; }
-    .sec-name { font-size: 11px; color: var(--muted); max-width: 280px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sec-name { font-size: 11px; color: var(--muted); max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .pill {
       display: inline-block;
       padding: 2px 6px;
       border-radius: 4px;
       font-size: 11px;
-      font-weight: 500;
+      font-weight: 600;
       background: #f1f5f9;
       color: #475569;
     }
+    .pill-acct { background: #e0f2fe; color: #0369a1; }
+    .pill-corp { background: #fae8ff; color: #86198f; }
+    .pill-reg  { background: #dcfce7; color: #15803d; }
     .pill-warn { background: #fef3c7; color: #92400e; }
-    .pill-stock { background: #f8fafc; color: #94a3b8; }
-
-    /* Account type badges */
-    .pill-type-tfsa      { background: #dcfce7; color: #166534; }
-    .pill-type-rrsp,
-    .pill-type-lira,
-    .pill-type-rrif      { background: #dbeafe; color: #1e40af; }
-    .pill-type-resp      { background: #f3e8ff; color: #6b21a8; }
-    .pill-type-fhsa      { background: #ccfbf1; color: #115e59; }
-    .pill-type-margin,
-    .pill-type-non-reg   { background: #ffedd5; color: #9a3412; }
-    .pill-type-corporate { background: #e2e8f0; color: #0f172a; font-weight: 600; }
+    .pill-stock { background: #f8fafc; color: #94a3b8; font-weight: 500; }
 
     .bar-wrap { display: inline-flex; align-items: center; gap: 6px; justify-content: flex-end; }
     .bar-track { width: 48px; height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden; }
@@ -158,10 +157,11 @@
     <button type="button" class="primary" disabled="disabled" id="refresh-btn">Refresh</button>
     <div class="seg-group" role="group" aria-label="Grouping mode">
       <button type="button" class="seg-btn active" data-group="account">By Account</button>
-      <button type="button" class="seg-btn" data-group="type">By Account Type</button>
+      <button type="button" class="seg-btn" data-group="acctType">By Account Type</button>
       <button type="button" class="seg-btn" data-group="institution">By Institution</button>
       <button type="button" class="seg-btn" data-group="flat">Merged by Security</button>
     </div>
+    <button type="button" class="secondary" id="toggle-all-btn">Expand All</button>
     <span class="status-text" id="status">Waiting for Wealthica...</span>
   </div>
 
@@ -186,9 +186,8 @@
 
   <div class="filter-bar">
     <input type="search" id="search-input" placeholder="Search ticker or fund name..." />
-    <select id="inst-filter"><option value="">All Institutions</option></select>
     <select id="type-filter"><option value="">All Account Types</option></select>
-    <select id="acct-filter"><option value="">All Accounts</option></select>
+    <select id="inst-filter"><option value="">All Institutions</option></select>
     <select id="curr-filter"><option value="">All Currencies</option></select>
     <label class="chk-label">
       <input type="checkbox" id="hide-zero-chk" checked="checked" />
@@ -200,6 +199,7 @@
     <thead>
       <tr>
         <th class="left sortable" data-sort="sym">Security</th>
+        <th class="left sortable" data-sort="acctType">Account Type</th>
         <th class="left sortable" data-sort="context" id="col-context">Institution / Account</th>
         <th class="sortable" data-sort="mv">Market Value</th>
         <th class="sortable" data-sort="mer">MER</th>
@@ -236,60 +236,4 @@
       { match: "BLK LP INDEX 2040", mer: 0.46 },
       { match: "BLK LP INDEX 2050", mer: 0.46 },
       { match: "AVANTIS CIBC",      mer: 0.35 },
-      { match: "HIGH INT SVGS",     mer: 0.11 }
-    ];
-
-    var INDIVIDUAL_STOCKS = new Set([
-      "ACN", "ADBE", "ASML", "BABA", "BYDDY", "CCO.TO", "CNR.TO", "CP.TO",
-      "CSU.TO", "DOL.TO", "EADSY", "ENB.TO", "GOOGL", "LMN.V", "META",
-      "MSFT", "NVDA", "PNG.V", "RDDT", "RTX", "SU.TO", "TD.TO", "TM",
-      "TSM", "UNH", "V"
-    ]);
-
-    var NORMALIZED_MER = {};
-    Object.keys(MER_MAP).forEach(function (ticker) {
-      var clean = ticker.toUpperCase().trim();
-      NORMALIZED_MER[clean] = MER_MAP[ticker];
-      var base = clean.split(".")[0];
-      if (!(base in NORMALIZED_MER)) NORMALIZED_MER[base] = MER_MAP[ticker];
-    });
-
-    var NORMALIZED_STOCKS = new Set();
-    INDIVIDUAL_STOCKS.forEach(function (s) {
-      var clean = s.toUpperCase().trim();
-      NORMALIZED_STOCKS.add(clean);
-      NORMALIZED_STOCKS.add(clean.split(".")[0]);
-    });
-
-    function cleanStr(val) {
-      return String(val || "").replace(/\s+/g, " ").toUpperCase().trim();
-    }
-
-    function lookupMer(posOrSec) {
-      if (!posOrSec) return { mer: 0, status: "unknown" };
-      var sec = posOrSec.security ? posOrSec.security : posOrSec;
-
-      var secId = String(sec._id || sec.id || "").trim();
-      if (secId && (secId in SECURITY_ID_MER)) return { mer: SECURITY_ID_MER[secId], status: "etf" };
-
-      var sym = cleanStr(sec.symbol || posOrSec.symbol);
-      var exCode = cleanStr(sec.exchange_code || posOrSec.exchange_code);
-      var withSuffix = exCode ? sym + "." + exCode : sym;
-      var alnumSym = sym.replace(/[^A-Z0-9]/g, "");
-
-      if (sym && (withSuffix in NORMALIZED_MER)) return { mer: NORMALIZED_MER[withSuffix], status: "etf" };
-      if (sym && (sym in NORMALIZED_MER)) return { mer: NORMALIZED_MER[sym], status: "etf" };
-      if (alnumSym && (alnumSym in NORMALIZED_MER)) return { mer: NORMALIZED_MER[alnumSym], status: "etf" };
-
-      if (sym && (NORMALIZED_STOCKS.has(withSuffix) || NORMALIZED_STOCKS.has(sym))) {
-        return { mer: 0, status: "stock" };
-      }
-
-      var candidates = [sec.name, posOrSec.name, sec.symbol, posOrSec.symbol].concat(sec.aliases || []);
-      for (var i = 0; i < candidates.length; i++) {
-        var upperName = cleanStr(candidates[i]);
-        if (!upperName) continue;
-        for (var j = 0; j < NAME_MER_RULES.length; j++) {
-          if (upperName.indexOf(NAME_MER_RULES[j].match) !== -1) {
-            return { mer: NAME_MER_RULES[j].mer, status: "etf" };
-          }
+      { match: "HIGH INT SVGS",     mer: 0
