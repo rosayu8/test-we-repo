@@ -6,7 +6,7 @@ import yfinance as yf
 
 DATA_PATH = Path("mer-data.json")
 
-# Protected manual tickers (never overwrite MERs or touch broker/FundSERV codes)
+# Skip non-Yahoo broker/FundSERV codes and TD e-Series
 PROTECTED_PREFIXES = ("TDB", "05089", "28749")
 
 # Fallback proxy tickers for Canadian ETFs where Yahoo lacks top_holdings
@@ -52,27 +52,20 @@ def parse_top_holdings(ticker_obj: yf.Ticker) -> list[dict]:
         return []
 
 
-def parse_yield_and_mer(ticker_obj: yf.Ticker) -> tuple[float | None, float | None]:
+def parse_yield(ticker_obj: yf.Ticker) -> float | None:
     try:
         info = ticker_obj.info or {}
         raw_yield = info.get("trailingAnnualDividendYield") or info.get("yield")
-        yield_pct = None
         if isinstance(raw_yield, (int, float)) and 0 <= raw_yield < 0.5:
-            yield_pct = round(float(raw_yield) * 100, 2)
-
-        raw_mer = info.get("annualReportExpenseRatio")
-        mer_pct = None
-        if isinstance(raw_mer, (int, float)) and 0 < raw_mer < 0.1:
-            mer_pct = round(float(raw_mer) * 100, 2)
-
-        return yield_pct, mer_pct
+            return round(float(raw_yield) * 100, 2)
+        return None
     except Exception:
-        return None, None
+        return None
 
 
 def main() -> None:
     data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
-    mer_map: dict = data.setdefault("merMap", {})
+    mer_map: dict = data.get("merMap", {})
     fund_details: dict = data.setdefault("fundDetails", {})
     today = date.today().isoformat()
 
@@ -83,7 +76,7 @@ def main() -> None:
 
         try:
             t = yf.Ticker(ticker)
-            yield_pct, mer_pct = parse_yield_and_mer(t)
+            yield_pct = parse_yield(t)
             top_holdings = parse_top_holdings(t)
 
             # Fallback to US equivalent ETF if Yahoo has no holdings for the .TO ticker
@@ -92,11 +85,6 @@ def main() -> None:
                 top_holdings = parse_top_holdings(yf.Ticker(proxy_sym))
                 if top_holdings:
                     print(f"[PROXY] {ticker} -> {proxy_sym} ({len(top_holdings)} holdings)")
-
-            # Keep existing MER unless Yahoo returns a valid expense ratio (or skip overwriting altogether)
-            if mer_pct is not None and mer_map[ticker] != mer_pct:
-                print(f"[MER] {ticker}: {mer_map[ticker]}% -> {mer_pct}%")
-                mer_map[ticker] = mer_pct
 
             prev = fund_details.get(ticker, {})
             fund_details[ticker] = {
@@ -111,7 +99,7 @@ def main() -> None:
                 else "none"
             )
             print(
-                f"[OK] {ticker}: MER={mer_map[ticker]}% | Yield={fund_details[ticker]['yield']}% | Top={top_label}"
+                f"[OK] {ticker}: MER={mer_map[ticker]}% (kept) | Yield={fund_details[ticker]['yield']}% | Top={top_label}"
             )
         except Exception as exc:
             print(f"[WARN] {ticker}: {exc}")
