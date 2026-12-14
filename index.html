@@ -131,6 +131,7 @@
     th.sortable { cursor: pointer; user-select: none; }
     th.sortable:hover { background: #e2e8f0; }
 
+    /* Level 1 Group Header (Account Type) */
     tr.group-header {
       background: #eef2ff;
       cursor: pointer;
@@ -138,10 +139,24 @@
     }
     tr.group-header:hover { background: #e0e7ff; }
     tr.group-header td { padding: 9px 10px; border-top: 1px solid #c7d2fe; border-bottom: 1px solid #c7d2fe; }
+
+    /* Level 2 Subgroup Header (Institution inside Account Type) */
+    tr.subgroup-header {
+      background: #f8fafc;
+      cursor: pointer;
+      font-weight: 600;
+      color: #334155;
+    }
+    tr.subgroup-header:hover { background: #f1f5f9; }
+    tr.subgroup-header td:first-child { padding-left: 24px; }
+
+    /* Child rows inside expanded groups */
+    tr.child-row td:first-child { padding-left: 36px; }
+
     .chevron { display: inline-block; width: 15px; font-size: 11px; color: var(--primary); }
 
     .sec-sym { font-weight: 700; font-size: 13px; }
-    .sec-name { font-size: 11px; color: var(--muted); max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sec-name { font-size: 11px; color: var(--muted); max-width: 280px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .pill {
       display: inline-block;
       padding: 2px 6px;
@@ -169,8 +184,8 @@
   <div class="toolbar">
     <button type="button" class="primary" disabled="disabled" id="refresh-btn">Refresh</button>
     <div class="seg-group" role="group" aria-label="Grouping mode">
-      <button type="button" class="seg-btn active" data-group="account">By Account</button>
-      <button type="button" class="seg-btn" data-group="acctType">By Account Type</button>
+      <button type="button" class="seg-btn active" data-group="acctTypeTree">By Account Type &rarr; Institution</button>
+      <button type="button" class="seg-btn" data-group="acctTypeFlat">By Account Type</button>
       <button type="button" class="seg-btn" data-group="institution">By Institution</button>
       <button type="button" class="seg-btn" data-group="flat">Merged by Security</button>
     </div>
@@ -211,9 +226,8 @@
   <table>
     <thead>
       <tr>
-        <th class="left sortable" data-sort="sym">Security</th>
-        <th class="left sortable" data-sort="acctType">Account Type</th>
-        <th class="left sortable" data-sort="context" id="col-context">Institution</th>
+        <th class="left sortable" data-sort="sym">Account Type / Security</th>
+        <th class="left sortable" data-sort="context" id="col-context">Institution / Account</th>
         <th class="sortable" data-sort="mv">Market Value</th>
         <th class="sortable" data-sort="mer">MER</th>
         <th class="sortable" data-sort="fee">Annual Fee ▼</th>
@@ -224,7 +238,7 @@
   </table>
 
   <script type="text/javascript">
-    window.onerror = function (msg, url, line, col, err) {
+    window.onerror = function (msg, url, line) {
       var box = document.getElementById("error-box");
       if (box) {
         box.style.display = "block";
@@ -296,480 +310,4 @@
 
       var sym = cleanStr(sec.symbol || posOrSec.symbol);
       var exCode = cleanStr(sec.exchange_code || posOrSec.exchange_code);
-      var withSuffix = exCode ? sym + "." + exCode : sym;
-      var alnumSym = sym.replace(/[^A-Z0-9]/g, "");
-
-      if (sym && (withSuffix in NORMALIZED_MER)) return { mer: NORMALIZED_MER[withSuffix], status: "etf" };
-      if (sym && (sym in NORMALIZED_MER)) return { mer: NORMALIZED_MER[sym], status: "etf" };
-      if (alnumSym && (alnumSym in NORMALIZED_MER)) return { mer: NORMALIZED_MER[alnumSym], status: "etf" };
-
-      if (sym && ((withSuffix in NORMALIZED_STOCKS) || (sym in NORMALIZED_STOCKS))) {
-        return { mer: 0, status: "stock" };
-      }
-
-      var candidates = [sec.name, posOrSec.name, sec.symbol, posOrSec.symbol].concat(sec.aliases || []);
-      for (var i = 0; i < candidates.length; i++) {
-        var upperName = cleanStr(candidates[i]);
-        if (!upperName) continue;
-        for (var j = 0; j < NAME_MER_RULES.length; j++) {
-          if (upperName.indexOf(NAME_MER_RULES[j].match) !== -1) {
-            return { mer: NAME_MER_RULES[j].mer, status: "etf" };
-          }
-        }
-      }
-      return { mer: 0, status: "unknown" };
-    }
-
-    function fmtMoney(val, curr) {
-      var code = String(curr || "CAD").toUpperCase();
-      try {
-        return new Intl.NumberFormat("en-CA", { style: "currency", currency: code }).format(val);
-      } catch (e) {
-        return "$" + Number(val || 0).toFixed(2);
-      }
-    }
-
-    function asArray(val) {
-      if (Array.isArray(val)) return val;
-      if (val && Array.isArray(val.data)) return val.data;
-      return [];
-    }
-
-    function buildInstitutionMap(institutions) {
-      var map = {};
-      asArray(institutions).forEach(function (inst) {
-        var id = String(inst._id || inst.id || "");
-        if (!id) return;
-        var acctMap = {};
-        asArray(inst.investments).forEach(function (inv) {
-          var invId = String(inv._id || inv.id || "");
-          if (invId) {
-            acctMap[invId] = {
-              name: inv.name || "",
-              type: inv.type || "",
-              registered: !!inv.registered
-            };
-          }
-        });
-        map[id] = {
-          name: inst.name || inst.type || id,
-          accounts: acctMap
-        };
-      });
-      return map;
-    }
-
-    function classifyAccount(inv, instEntry) {
-      var rawId = String(inv.investment || "");
-      var parts = rawId.split(":");
-      var slugPart = (parts[0] || "").toLowerCase();
-      var codePart = (parts[1] || "").toLowerCase();
-
-      var meta = (instEntry && instEntry.accounts && instEntry.accounts[rawId]) || {};
-      var metaName = (meta.name || "").toLowerCase();
-      var metaType = (meta.type || "").toLowerCase();
-      var instName = ((instEntry && instEntry.name) || "").toLowerCase();
-
-      var haystack = [slugPart, codePart, metaName, metaType, instName].join(" ");
-
-      if (/\btfsa\b/.test(haystack)) return { type: "TFSA", category: "reg" };
-      if (/\brrsp\b/.test(haystack)) return { type: "RRSP", category: "reg" };
-      if (/\bresp\b/.test(haystack)) return { type: "RESP", category: "reg" };
-      if (/\bfhsa\b/.test(haystack)) return { type: "FHSA", category: "reg" };
-      if (/\bdpsp\b/.test(haystack)) return { type: "DPSP", category: "reg" };
-      if (/\brrif\b/.test(haystack)) return { type: "RRIF", category: "reg" };
-      if (/\blira\b|\blif\b/.test(haystack)) return { type: "LIRA/LIF", category: "reg" };
-      if (/\bcorp|\bcorporate\b|\bbusiness\b|\binc\b/.test(haystack)) return { type: "Corporate", category: "corp" };
-      if (/\bmargin\b/.test(haystack)) return { type: "Margin", category: "taxable" };
-      if (/non-registered|non_registered|nonreg|\bcash\b|\bindividual\b|\bpersonal\b/.test(haystack)) {
-        return { type: "Non-Registered", category: "taxable" };
-      }
-
-      if (codePart) return { type: codePart.toUpperCase(), category: "taxable" };
-      return { type: "Other", category: "taxable" };
-    }
-
-    function getAccountDisplayName(inv, instEntry, acctType) {
-      var rawId = String(inv.investment || "");
-      var meta = (instEntry && instEntry.accounts && instEntry.accounts[rawId]) || {};
-      if (meta.name) return meta.name;
-      var instName = (instEntry && instEntry.name) || "Account";
-      return instName + " (" + acctType + ")";
-    }
-
-    // State
-    var rawPositions = [];
-    var rawInstitutions = [];
-    var groupMode = "account";
-    var sortField = "fee";
-    var sortDir = -1;
-    var expandedGroups = {}; // empty = collapsed by default
-    var currentGroupKeys = [];
-
-    function normalizeSlices(positions, institutions) {
-      var instMap = buildInstitutionMap(institutions);
-      var slices = [];
-
-      asArray(positions).forEach(function (pos) {
-        var sym = (pos.security && pos.security.symbol) || pos.symbol || "—";
-        var name = (pos.security && pos.security.name) || pos.name || "";
-        var defaultCurr = (pos.currency || (pos.security && pos.security.currency) || "cad").toUpperCase();
-        var lookup = lookupMer(pos);
-        var invList = asArray(pos.investments);
-
-        if (invList.length === 0) {
-          var mv = Number(pos.market_value || 0);
-          slices.push({
-            sym: sym,
-            name: name,
-            instName: "Other",
-            acctName: "General",
-            acctType: "Other",
-            acctCategory: "taxable",
-            curr: defaultCurr,
-            mv: mv,
-            mer: lookup.mer,
-            fee: mv * (lookup.mer / 100),
-            status: lookup.status
-          });
-        } else {
-          invList.forEach(function (inv) {
-            var instId = String(inv.institution || "");
-            var instEntry = instMap[instId];
-            var instName = instEntry ? instEntry.name : (instId || "Unknown");
-            var classified = classifyAccount(inv, instEntry);
-            var acctName = getAccountDisplayName(inv, instEntry, classified.type);
-            var curr = (inv.currency || defaultCurr).toUpperCase();
-            var mv = Number(inv.market_value || 0);
-
-            slices.push({
-              sym: sym,
-              name: name,
-              instName: instName,
-              acctName: acctName,
-              acctType: classified.type,
-              acctCategory: classified.category,
-              curr: curr,
-              mv: mv,
-              mer: lookup.mer,
-              fee: mv * (lookup.mer / 100),
-              status: lookup.status
-            });
-          });
-        }
-      });
-
-      return slices;
-    }
-
-    function populateFilterDropdowns(slices) {
-      var prevType = $("#type-filter").val();
-      var prevInst = $("#inst-filter").val();
-      var prevCurr = $("#curr-filter").val();
-
-      var types = _.uniq(slices.map(function (s) { return s.acctType; })).sort();
-      var insts = _.uniq(slices.map(function (s) { return s.instName; })).sort();
-      var currs = _.uniq(slices.map(function (s) { return s.curr; })).sort();
-
-      $("#type-filter").html('<option value="">All Account Types</option>' +
-        types.map(function (v) { return '<option value="' + _.escape(v) + '">' + _.escape(v) + '</option>'; }).join(""));
-      $("#inst-filter").html('<option value="">All Institutions</option>' +
-        insts.map(function (v) { return '<option value="' + _.escape(v) + '">' + _.escape(v) + '</option>'; }).join(""));
-      $("#curr-filter").html('<option value="">All Currencies</option>' +
-        currs.map(function (v) { return '<option value="' + _.escape(v) + '">' + _.escape(v) + '</option>'; }).join(""));
-
-      if (types.indexOf(prevType) !== -1) $("#type-filter").val(prevType);
-      if (insts.indexOf(prevInst) !== -1) $("#inst-filter").val(prevInst);
-      if (currs.indexOf(prevCurr) !== -1) $("#curr-filter").val(prevCurr);
-    }
-
-    function sortRows(rows) {
-      return rows.slice().sort(function (a, b) {
-        var cmp = 0;
-        if (sortField === "sym") cmp = a.sym.localeCompare(b.sym);
-        else if (sortField === "acctType") cmp = a.acctType.localeCompare(b.acctType);
-        else if (sortField === "context") cmp = a.contextLabel.localeCompare(b.contextLabel);
-        else if (sortField === "mv") cmp = a.mv - b.mv;
-        else if (sortField === "mer") cmp = a.mer - b.mer;
-        else if (sortField === "fee" || sortField === "share") cmp = a.fee - b.fee;
-        return cmp !== 0 ? cmp * sortDir : b.mv - a.mv;
-      });
-    }
-
-    function acctTypePillHtml(type, category) {
-      var cls = "pill pill-acct";
-      if (category === "reg") cls = "pill pill-reg";
-      else if (category === "corp") cls = "pill pill-corp";
-      return '<span class="' + cls + '">' + _.escape(type) + '</span>';
-    }
-
-    function render() {
-      var allSlices = normalizeSlices(rawPositions, rawInstitutions);
-      var query = cleanStr($("#search-input").val());
-      var selType = $("#type-filter").val();
-      var selInst = $("#inst-filter").val();
-      var selCurr = $("#curr-filter").val();
-      var hideZero = $("#hide-zero-chk").is(":checked");
-
-      var kpiSlices = allSlices.filter(function (s) {
-        if (selType && s.acctType !== selType) return false;
-        if (selInst && s.instName !== selInst) return false;
-        if (selCurr && s.curr !== selCurr) return false;
-        if (query && cleanStr(s.sym + " " + s.name).indexOf(query) === -1) return false;
-        return true;
-      });
-
-      var totalsByCurr = {};
-      kpiSlices.forEach(function (s) {
-        if (!totalsByCurr[s.curr]) totalsByCurr[s.curr] = { mv: 0, fee: 0 };
-        totalsByCurr[s.curr].mv += s.mv;
-        totalsByCurr[s.curr].fee += s.fee;
-      });
-
-      var currencies = Object.keys(totalsByCurr);
-      $("#total-value").html(currencies.map(function (c) {
-        return fmtMoney(totalsByCurr[c].mv, c) + " <small>" + c + "</small>";
-      }).join("<br>") || "—");
-      $("#total-fee").html(currencies.map(function (c) {
-        return fmtMoney(totalsByCurr[c].fee, c) + "/yr <small>" + c + "</small>";
-      }).join("<br>") || "—");
-      $("#monthly-fee").html(currencies.map(function (c) {
-        return fmtMoney(totalsByCurr[c].fee / 12, c) + "/mo <small>" + c + "</small>";
-      }).join("<br>") || "—");
-      $("#weighted-mer").html(currencies.map(function (c) {
-        var pct = totalsByCurr[c].mv > 0 ? (totalsByCurr[c].fee / totalsByCurr[c].mv) * 100 : 0;
-        return pct.toFixed(3) + "% <small>" + c + "</small>";
-      }).join("<br>") || "—");
-
-      var tableSlices = kpiSlices.filter(function (s) {
-        if (hideZero && s.status === "stock") return false;
-        return true;
-      });
-
-      var $tbody = $("#holdings-body").empty();
-      currentGroupKeys = [];
-
-      function buildRowHtml(r) {
-        var merBadge = '<span class="pill">' + r.mer.toFixed(2) + '%</span>';
-        if (r.status === "stock") merBadge = '<span class="pill pill-stock">0.00% Stock</span>';
-        if (r.status === "unknown") merBadge = '<span class="pill pill-warn">0.00% Unmapped</span>';
-
-        var currFeePool = (totalsByCurr[r.curr] && totalsByCurr[r.curr].fee) || 0;
-        var sharePct = currFeePool > 0 ? (r.fee / currFeePool) * 100 : 0;
-
-        return '<tr>' +
-          '<td class="left"><div class="sec-sym">' + _.escape(r.sym) + '</div><div class="sec-name" title="' + _.escape(r.name) + '">' + _.escape(r.name) + '</div></td>' +
-          '<td class="left">' + acctTypePillHtml(r.acctType, r.acctCategory) + '</td>' +
-          '<td class="left">' + _.escape(r.contextLabel) + ' <span class="pill">' + _.escape(r.curr) + '</span></td>' +
-          '<td>' + fmtMoney(r.mv, r.curr) + '</td>' +
-          '<td>' + merBadge + '</td>' +
-          '<td><strong>' + fmtMoney(r.fee, r.curr) + '</strong></td>' +
-          '<td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:' + Math.min(100, sharePct).toFixed(1) + '%"></div></div><span class="share-txt">' + sharePct.toFixed(1) + '%</span></div></td>' +
-        '</tr>';
-      }
-
-      if (groupMode === "flat") {
-        $("#toggle-all-btn").hide();
-        $("#col-context").text("Institutions Held");
-        var merged = {};
-        tableSlices.forEach(function (s) {
-          var key = s.sym + "||" + s.curr;
-          if (!merged[key]) {
-            merged[key] = {
-              sym: s.sym,
-              name: s.name,
-              curr: s.curr,
-              mv: 0,
-              mer: s.mer,
-              fee: 0,
-              status: s.status,
-              types: [],
-              insts: []
-            };
-          }
-          merged[key].mv += s.mv;
-          merged[key].fee += s.fee;
-          if (merged[key].types.indexOf(s.acctType) === -1) merged[key].types.push(s.acctType);
-          if (merged[key].insts.indexOf(s.instName) === -1) merged[key].insts.push(s.instName);
-        });
-
-        var flatRows = sortRows(Object.keys(merged).map(function (k) {
-          var m = merged[k];
-          m.acctType = m.types.join(", ");
-          m.acctCategory = m.types.length === 1 ? "reg" : "taxable";
-          m.contextLabel = m.insts.join(", ");
-          return m;
-        }));
-
-        flatRows.forEach(function (r) { $tbody.append(buildRowHtml(r)); });
-      } else {
-        $("#toggle-all-btn").show();
-        if (groupMode === "account") $("#col-context").text("Institution");
-        else if (groupMode === "acctType") $("#col-context").text("Institution / Account");
-        else $("#col-context").text("Account");
-
-        var groups = {};
-        tableSlices.forEach(function (s) {
-          var gKey, badgeType = s.acctType, badgeCat = s.acctCategory;
-          if (groupMode === "account") {
-            gKey = s.instName + " — " + s.acctType + " (" + s.curr + ")";
-          } else if (groupMode === "acctType") {
-            gKey = s.acctType + " (" + s.curr + ")";
-          } else {
-            gKey = s.instName + " (" + s.curr + ")";
-            badgeType = "";
-          }
-
-          if (!groups[gKey]) {
-            groups[gKey] = {
-              key: gKey,
-              curr: s.curr,
-              badgeType: badgeType,
-              badgeCat: badgeCat,
-              mv: 0,
-              fee: 0,
-              items: []
-            };
-          }
-          groups[gKey].mv += s.mv;
-          groups[gKey].fee += s.fee;
-          groups[gKey].items.push(_.extend({}, s, {
-            contextLabel: groupMode === "acctType" ? (s.instName + " — " + s.acctName) : s.instName
-          }));
-        });
-
-        var sortedGroups = Object.keys(groups)
-          .map(function (k) { return groups[k]; })
-          .sort(function (a, b) { return b.fee - a.fee || b.mv - a.mv; });
-
-        sortedGroups.forEach(function (g) {
-          currentGroupKeys.push(g.key);
-          var isExpanded = !!expandedGroups[g.key];
-          var wMer = g.mv > 0 ? (g.fee / g.mv) * 100 : 0;
-          var currFeePool = (totalsByCurr[g.curr] && totalsByCurr[g.curr].fee) || 0;
-          var groupShare = currFeePool > 0 ? (g.fee / currFeePool) * 100 : 0;
-
-          var typeBadge = g.badgeType ? " " + acctTypePillHtml(g.badgeType, g.badgeCat) : "";
-          var $hdr = $('<tr class="group-header"></tr>').attr("data-gkey", g.key);
-          $hdr.append('<td class="left" colspan="3"><span class="chevron">' + (isExpanded ? "▼" : "▶") + '</span>' + _.escape(g.key) + typeBadge + ' <span class="pill">' + g.items.length + '</span></td>');
-          $hdr.append('<td>' + fmtMoney(g.mv, g.curr) + '</td>');
-          $hdr.append('<td>' + wMer.toFixed(3) + '%</td>');
-          $hdr.append('<td>' + fmtMoney(g.fee, g.curr) + '/yr</td>');
-          $hdr.append('<td><span class="share-txt">' + groupShare.toFixed(1) + '%</span></td>');
-          $tbody.append($hdr);
-
-          if (isExpanded) {
-            sortRows(g.items).forEach(function (r) {
-              $tbody.append(buildRowHtml(r));
-            });
-          }
-        });
-
-        var anyExpanded = currentGroupKeys.some(function (k) { return !!expandedGroups[k]; });
-        $("#toggle-all-btn").text(anyExpanded ? "Collapse All" : "Expand All");
-      }
-    }
-
-    var addon, addonOptions;
-
-    $(function () {
-      if (typeof Addon === "undefined") {
-        $("#status").text("Error: Wealthica Addon SDK failed to load.");
-        return;
-      }
-
-      addon = new Addon();
-
-      function getQueryFromOptions(options) {
-        if (!options) return {};
-        var query = {};
-        if (options.dateRangeFilter && options.dateRangeFilter[0]) query.from = options.dateRangeFilter[0];
-        if (options.dateRangeFilter && options.dateRangeFilter[1]) query.to = options.dateRangeFilter[1];
-        if (options.groupsFilter) query.groups = options.groupsFilter;
-        if (options.institutionsFilter) query.institutions = options.institutionsFilter;
-        if (options.investmentsFilter && options.investmentsFilter !== "all") {
-          query.investments = options.investmentsFilter;
-        }
-        return query;
-      }
-
-      function loadAndCalculate() {
-        $("#refresh-btn").attr("disabled", "disabled");
-        $("#status").text("Fetching positions and institutions...");
-
-        var query = getQueryFromOptions(addonOptions);
-        var instPromise = (addon.api && typeof addon.api.getInstitutions === "function")
-          ? addon.api.getInstitutions(query).catch(function () { return []; })
-          : Promise.resolve([]);
-
-        Promise.all([
-          addon.api.getPositions(query),
-          instPromise
-        ])
-          .then(function (results) {
-            rawPositions = results[0] || [];
-            rawInstitutions = results[1] || [];
-            populateFilterDropdowns(normalizeSlices(rawPositions, rawInstitutions));
-            render();
-            $("#status").text("Updated " + new Date().toLocaleTimeString());
-          })
-          .catch(function (err) {
-            $("#status").text("Error: " + (err && err.message ? err.message : String(err)));
-          })
-          .finally(function () {
-            $("#refresh-btn").removeAttr("disabled");
-          });
-      }
-
-      $(".seg-btn").on("click", function () {
-        $(".seg-btn").removeClass("active");
-        $(this).addClass("active");
-        groupMode = $(this).data("group");
-        expandedGroups = {};
-        render();
-      });
-
-      $("#holdings-body").on("click", "tr.group-header", function () {
-        var key = $(this).attr("data-gkey");
-        expandedGroups[key] = !expandedGroups[key];
-        render();
-      });
-
-      $("#toggle-all-btn").on("click", function () {
-        var anyExpanded = currentGroupKeys.some(function (k) { return !!expandedGroups[k]; });
-        if (anyExpanded) {
-          expandedGroups = {};
-        } else {
-          currentGroupKeys.forEach(function (k) { expandedGroups[k] = true; });
-        }
-        render();
-      });
-
-      $("th.sortable").on("click", function () {
-        var field = $(this).data("sort");
-        if (sortField === field) sortDir *= -1;
-        else { sortField = field; sortDir = -1; }
-        $("th.sortable").each(function () {
-          var base = $(this).text().replace(/\s*[▲▼]$/, "");
-          $(this).text($(this).data("sort") === sortField ? base + (sortDir === -1 ? " ▼" : " ▲") : base);
-        });
-        render();
-      });
-
-      $("#search-input").on("input", render);
-      $("#type-filter, #inst-filter, #curr-filter, #hide-zero-chk").on("change", render);
-
-      addon.on("init", function (options) {
-        addonOptions = options;
-        $("#refresh-btn").removeAttr("disabled");
-        loadAndCalculate();
-      }).on("update", function (options) {
-        addonOptions = _.extend(addonOptions, options);
-        loadAndCalculate();
-      }).on("reload", loadAndCalculate);
-
-      $("#refresh-btn").on("click", loadAndCalculate);
-    });
-  </script>
-</body>
-</html>
+      var withSuffix = exCode ? sym + "." + ex
