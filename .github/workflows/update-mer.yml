@@ -1,4 +1,4 @@
-name: Update BlackRock & Vanguard ETF Holdings
+name: Update ETF Holdings & Dividend Yields
 
 on:
   schedule:
@@ -9,19 +9,22 @@ permissions:
   contents: write
 
 jobs:
-  update-holdings:
+  update-mer-data:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
-          node-version: "22"
+          python-version: "3.12"
 
-      - name: Fetch BlackRock & Vanguard Top 10 Holdings
-        run: node scripts/update-mer-data.mjs
+      - name: Install yfinance
+        run: pip install --upgrade yfinance
+
+      - name: Run ETF Holdings & Yield Updater
+        run: python scripts/update_mer_data.py
 
       - name: Commit and push updated mer-data.json
         run: |
@@ -31,6 +34,6 @@ jobs:
           if git diff --staged --quiet; then
             echo "No changes to mer-data.json"
           else
-            git commit -m "chore: update BlackRock and Vanguard ETF top 10 holdings"
+            git commit -m "chore: weekly update of ETF top holdings and dividend yields"
             git push
           fi
