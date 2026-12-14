@@ -62,11 +62,5 @@
     { "match": "BLK LP INDEX 2050", "mer": 0.46 },
     { "match": "AVANTIS CIBC", "mer": 0.35 },
     { "match": "HIGH INT SVGS", "mer": 0.11 }
-  ],
-  "individualStocks": [
-    "ACN", "ADBE", "ASML", "BABA", "BYDDY", "CCO.TO", "CNR.TO", "CP.TO",
-    "CSU.TO", "DOL.TO", "EADSY", "ENB.TO", "GOOGL", "LMN.V", "META",
-    "MSFT", "NVDA", "PNG.V", "RDDT", "RTX", "SU.TO", "TD.TO", "TM",
-    "TSM", "UNH", "V"
   ]
 }
