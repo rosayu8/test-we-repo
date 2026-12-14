@@ -302,7 +302,7 @@
       "updatedAt": "2026-12-14"
     },
     "XSP.TO": {
-      "yield": 0.7,
+      "yield": 1.17,
       "topHoldings": [
         {
           "symbol": "IVV",
@@ -1123,7 +1123,7 @@
       "updatedAt": "2026-12-14"
     },
     "EWS": {
-      "yield": 2.33,
+      "yield": 4.16,
       "topHoldings": [
         {
           "symbol": "O39.SI",
@@ -1179,7 +1179,7 @@
       "updatedAt": "2026-12-14"
     },
     "EWU": {
-      "yield": 1.94,
+      "yield": 3.22,
       "topHoldings": [
         {
           "symbol": "HSBA.L",
@@ -1235,7 +1235,7 @@
       "updatedAt": "2026-12-14"
     },
     "EWY": {
-      "yield": 0.44,
+      "yield": 1.4,
       "topHoldings": [
         {
           "symbol": "000660.KQ",
@@ -1347,7 +1347,7 @@
       "updatedAt": "2026-12-14"
     },
     "ICF": {
-      "yield": 1.76,
+      "yield": 2.6,
       "topHoldings": [
         {
           "symbol": "WELL",
@@ -1968,7 +1968,7 @@
       "updatedAt": "2026-12-14"
     },
     "VOO": {
-      "yield": 0.84,
+      "yield": 1.1,
       "topHoldings": [
         {
           "symbol": "AAPL",
@@ -2080,23 +2080,137 @@
       "updatedAt": "2026-12-14"
     },
     "TDB900": {
-      "yield": 0.0,
-      "topHoldings": [],
+      "yield": 1.8,
+      "topHoldings": [
+        {
+          "symbol": "TTP",
+          "name": "TD Canadian Equity Index ETF",
+          "weight": 45.51
+        },
+        {
+          "symbol": "RY",
+          "name": "Royal Bank of Canada",
+          "weight": 4.43
+        },
+        {
+          "symbol": "TD",
+          "name": "The Toronto-Dominion Bank",
+          "weight": 3.15
+        },
+        {
+          "symbol": "SHOP",
+          "name": "Shopify Inc Registered Shs -A- Subord Vtg",
+          "weight": 2.07
+        },
+        {
+          "symbol": "BMO.TO",
+          "name": "Bank of Montreal",
+          "weight": 1.91
+        },
+        {
+          "symbol": "ENB.TO",
+          "name": "Enbridge Inc",
+          "weight": 1.81
+        },
+        {
+          "symbol": "BNS.TO",
+          "name": "Bank of Nova Scotia",
+          "weight": 1.64
+        },
+        {
+          "symbol": "CM.TO",
+          "name": "Canadian Imperial Bank of Commerce",
+          "weight": 1.64
+        },
+        {
+          "symbol": "BN",
+          "name": "Brookfield Corp Registered Shs -A- Limited Vtg",
+          "weight": 1.43
+        },
+        {
+          "symbol": "CNQ.TO",
+          "name": "Canadian Natural Resources Ltd",
+          "weight": 1.24
+        }
+      ],
       "updatedAt": "2026-12-14"
     },
     "TDB902": {
-      "yield": 0.0,
-      "topHoldings": [],
+      "yield": 0.74,
+      "topHoldings": [
+        {
+          "symbol": "TPU",
+          "name": "TD U.S. Equity Index ETF",
+          "weight": 42.96
+        },
+        {
+          "symbol": "NVDA",
+          "name": "NVIDIA Corp",
+          "weight": 4.09
+        },
+        {
+          "symbol": "AAPL",
+          "name": "Apple Inc",
+          "weight": 3.62
+        },
+        {
+          "symbol": "MSFT",
+          "name": "Microsoft Corp",
+          "weight": 2.39
+        },
+        {
+          "symbol": "AMZN",
+          "name": "Amazon.com Inc",
+          "weight": 2.0
+        },
+        {
+          "symbol": "GOOGL",
+          "name": "Alphabet Inc Class A",
+          "weight": 1.82
+        },
+        {
+          "symbol": "GOOG",
+          "name": "Alphabet Inc Class C",
+          "weight": 1.57
+        },
+        {
+          "symbol": "AVGO",
+          "name": "Broadcom Inc",
+          "weight": 1.54
+        },
+        {
+          "symbol": "TSLA",
+          "name": "Tesla Inc",
+          "weight": 1.23
+        },
+        {
+          "symbol": "MU",
+          "name": "Micron Technology Inc",
+          "weight": 1.14
+        }
+      ],
       "updatedAt": "2026-12-14"
     },
     "TDB909": {
-      "yield": 0.0,
-      "topHoldings": [],
+      "yield": 3.01,
+      "topHoldings": [
+        {
+          "symbol": "TDB",
+          "name": "TD Canadian Aggregate Bond Index ETF",
+          "weight": 99.83
+        }
+      ],
       "updatedAt": "2026-12-14"
     },
     "TDB911": {
-      "yield": 0.0,
-      "topHoldings": [],
+      "yield": 2.07,
+      "topHoldings": [
+        {
+          "symbol": "TPE",
+          "name": "TD International Equity Index ETF",
+          "weight": 99.4
+        }
+      ],
       "updatedAt": "2026-12-14"
     }
   }
