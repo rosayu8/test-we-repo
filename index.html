@@ -4,7 +4,12 @@
   <meta charset="utf-8" />
   <meta http-equiv="Content-type" content="text/html; charset=utf-8" />
   <title>Portfolio MER & Fee Analyzer</title>
-  <script type="text/javascript" src="https://unpkg.com/@wealthica/wealthica.js@1.0.11/dist/addon.min.js"></script>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@wealthica/wealthica.js@1.0.11/dist/addon.min.js"></script>
+  <script type="text/javascript">
+    if (typeof window.Addon === "undefined") {
+      document.write('<script src="https://unpkg.com/@wealthica/wealthica.js@1.0.11/dist/addon.min.js"><\/script>');
+    }
+  </script>
   <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
   <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/underscore.js/1.9.1/underscore-min.js"></script>
   <style>
@@ -160,4 +165,159 @@
     tr.child-row.has-holdings:hover { background: #f8fafc; }
     .chevron { display: inline-block; width: 15px; font-size: 11px; color: var(--primary); }
 
-    tr.
+    tr.holdings-drawer td {
+      background: #f8fafc;
+      padding: 8px 16px 12px 36px;
+      text-align: left;
+      border-bottom: 1px solid #cbd5e1;
+    }
+    .sub-holdings-table {
+      width: 100%;
+      max-width: 680px;
+      border-collapse: collapse;
+      font-size: 12px;
+      background: #fff;
+      border: 1px solid var(--border);
+    }
+    .sub-holdings-table th, .sub-holdings-table td {
+      padding: 5px 8px;
+      border-bottom: 1px solid #f1f5f9;
+      text-align: right;
+    }
+    .sub-holdings-table th.left, .sub-holdings-table td.left { text-align: left; }
+    .sub-holdings-table th { background: #f1f5f9; font-size: 11px; color: #475569; position: static; }
+
+    .sec-sym { font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+    .sec-name { font-size: 11px; color: var(--muted); max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pill {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #f1f5f9;
+      color: #475569;
+    }
+    .pill-acct { background: #e0f2fe; color: #0369a1; }
+    .pill-corp { background: #fae8ff; color: #86198f; }
+    .pill-reg  { background: #dcfce7; color: #15803d; }
+    .pill-warn { background: #fef3c7; color: #92400e; }
+    .pill-stock { background: #f8fafc; color: #94a3b8; font-weight: 500; }
+    .pill-div { background: var(--green-bg); color: var(--green); }
+    .pill-hld { background: #e0e7ff; color: #3730a3; font-size: 10px; }
+
+    .bar-wrap { display: inline-flex; align-items: center; gap: 6px; justify-content: flex-end; }
+    .bar-track { width: 48px; height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--primary); border-radius: 3px; }
+    .share-txt { font-size: 11px; color: var(--muted); min-width: 36px; text-align: right; }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button type="button" class="primary" disabled="disabled" id="refresh-btn">Refresh</button>
+    <button type="button" class="secondary" id="toggle-all-btn">Expand All</button>
+    <span class="status-text" id="status">Waiting for Wealthica...</span>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <div class="card-label">Filtered Portfolio Value</div>
+      <div class="card-value" id="total-value">—</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Annual Fee Drag</div>
+      <div class="card-value" id="total-fee">—</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Monthly Fee Drag</div>
+      <div class="card-value" id="monthly-fee">—</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Weighted Avg MER</div>
+      <div class="card-value" id="weighted-mer">—</div>
+    </div>
+    <div class="card card-div">
+      <div class="card-label">Projected Dividends</div>
+      <div class="card-value" id="total-div">—</div>
+    </div>
+    <div class="card card-div">
+      <div class="card-label">Weighted Avg Yield</div>
+      <div class="card-value" id="weighted-yield">—</div>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <input type="search" id="search-input" placeholder="Search ticker or fund name..." />
+    <select id="type-filter"><option value="">All Account Types</option></select>
+    <select id="inst-filter"><option value="">All Institutions</option></select>
+    <select id="curr-filter"><option value="">All Currencies</option></select>
+    <label class="chk-label">
+      <input type="checkbox" id="hide-zero-chk" checked="checked" />
+      Hide 0% MER stocks
+    </label>
+  </div>
+
+  <div class="top-panel" id="top-panel" style="display:none;">
+    <div class="top-panel-header" id="top-panel-toggle">
+      <span><span class="chevron" id="top-panel-chev">▶</span>Top 10 Underlying Holdings Across Filtered Portfolio</span>
+      <span class="share-txt" id="top-panel-meta"></span>
+    </div>
+    <div class="top-panel-body" id="top-panel-body" style="display:none;"></div>
+  </div>
+
+  <table class="main-table">
+    <thead>
+      <tr>
+        <th class="left sortable" data-sort="sym">Account Type / Security</th>
+        <th class="left sortable" data-sort="inst">Institution</th>
+        <th class="sortable" data-sort="mv">Market Value</th>
+        <th class="sortable" data-sort="mer">MER</th>
+        <th class="sortable" data-sort="fee">Annual Fee ▼</th>
+        <th class="sortable" data-sort="yield">Div Yield</th>
+        <th class="sortable" data-sort="div">Annual Div</th>
+        <th class="sortable" data-sort="share">Fee Share</th>
+      </tr>
+    </thead>
+    <tbody id="holdings-body"></tbody>
+  </table>
+
+  <script type="text/javascript">
+    var SECURITY_ID_MER = {};
+    var NAME_MER_RULES = [];
+    var NORMALIZED_MER = {};
+    var NORMALIZED_DETAILS = {};
+
+    function applyMerConfig(cfg) {
+      var data = cfg || {};
+      SECURITY_ID_MER = data.securityIdMer || {};
+      NAME_MER_RULES = data.nameMerRules || [];
+
+      NORMALIZED_MER = {};
+      var merMap = data.merMap || {};
+      Object.keys(merMap).forEach(function (ticker) {
+        var clean = ticker.toUpperCase().trim();
+        NORMALIZED_MER[clean] = merMap[ticker];
+        var base = clean.split(".")[0];
+        if (!(base in NORMALIZED_MER)) NORMALIZED_MER[base] = merMap[ticker];
+      });
+
+      NORMALIZED_DETAILS = {};
+      var detailsMap = data.fundDetails || {};
+      Object.keys(detailsMap).forEach(function (ticker) {
+        var clean = ticker.toUpperCase().trim();
+        NORMALIZED_DETAILS[clean] = detailsMap[ticker];
+        var base = clean.split(".")[0];
+        if (!(base in NORMALIZED_DETAILS)) NORMALIZED_DETAILS[base] = detailsMap[ticker];
+      });
+    }
+
+    function cleanStr(val) {
+      return String(val || "").replace(/\s+/g, " ").toUpperCase().trim();
+    }
+
+    function looksLikeFund(sec, posOrSec) {
+      var secType = cleanStr(sec.type || posOrSec.type || sec.asset_class || posOrSec.asset_class || sec.category);
+      if (/\b(ETF|MUTUAL|FUND|TRUST|POOLED|INDEX)\b/.test(secType)) return true;
+      if (/\b(EQUITY|STOCK|SHARE|COMMON|ADR|CASH|CURRENCY)\b/.test(secType)) return false;
+
+      var
