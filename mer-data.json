@@ -455,6 +455,61 @@
         }
       ],
       "updatedAt": "2026-12-14"
+    },
+    "XEQT.TO": {
+      "topHoldings": [
+        {
+          "symbol": "XTOT",
+          "name": "ISHARES CORE S&P TOTAL U.S. COM",
+          "weight": 31.35
+        },
+        {
+          "symbol": "ITOT",
+          "name": "ISHARES CORE S&P TOTAL U.S. STOCK",
+          "weight": 13.32
+        },
+        {
+          "symbol": "RY",
+          "name": "ROYAL BANK OF CANADA",
+          "weight": 3.8
+        },
+        {
+          "symbol": "AAPL",
+          "name": "APPLE",
+          "weight": 3.21
+        },
+        {
+          "symbol": "SHOP",
+          "name": "SHOPIFY SUBORDINATE VOTING CLASS A",
+          "weight": 2.92
+        },
+        {
+          "symbol": "TD",
+          "name": "TORONTO DOMINION",
+          "weight": 2.68
+        },
+        {
+          "symbol": "MSFT",
+          "name": "MICROSOFT",
+          "weight": 2.12
+        },
+        {
+          "symbol": "NVDA",
+          "name": "NVIDIA",
+          "weight": 2
+        },
+        {
+          "symbol": "AMZN",
+          "name": "AMAZON.COM INC",
+          "weight": 1.61
+        },
+        {
+          "symbol": "BMO",
+          "name": "BANK OF MONTREAL",
+          "weight": 1.58
+        }
+      ],
+      "updatedAt": "2026-12-14"
     }
   }
 }
