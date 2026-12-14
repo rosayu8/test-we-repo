@@ -6,12 +6,16 @@ import yfinance as yf
 
 DATA_PATH = Path("mer-data.json")
 
-# Skip non-Yahoo broker/FundSERV codes and TD e-Series
-PROTECTED_PREFIXES = ("TDB", "05089", "28749")
+# Skip internal broker/FundSERV codes that don't exist on Yahoo Finance
+PROTECTED_PREFIXES = ("05089", "28749")
 
-# Yahoo Finance uses a hyphen instead of a dot for TSX class suffixes (ZUAG.F -> ZUAG-F.TO)
+# Map non-standard tickers to Yahoo Finance symbols (TSX hyphenated class & Canadian mutual fund .CF suffix)
 YAHOO_TICKER_MAP = {
     "ZUAG.F": "ZUAG-F.TO",
+    "TDB900": "TDB900.CF",
+    "TDB902": "TDB902.CF",
+    "TDB909": "TDB909.CF",
+    "TDB911": "TDB911.CF",
 }
 
 
@@ -60,7 +64,7 @@ def main() -> None:
 
     for ticker in list(mer_map.keys()):
         if is_protected(ticker):
-            print(f"[SKIP] Protected manual ticker: {ticker}")
+            print(f"[SKIP] Internal broker code: {ticker}")
             continue
 
         yahoo_sym = YAHOO_TICKER_MAP.get(ticker, ticker)
