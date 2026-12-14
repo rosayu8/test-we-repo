@@ -207,6 +207,23 @@
     .bar-track { width: 48px; height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden; }
     .bar-fill { height: 100%; background: var(--primary); border-radius: 3px; }
     .share-txt { font-size: 11px; color: var(--muted); min-width: 36px; text-align: right; }
+
+    .section-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 22px 0 10px;
+      padding: 9px 12px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .section-title { font-size: 14px; font-weight: 700; color: #1e293b; }
+    .section-meta { font-size: 12px; color: var(--muted); }
+    tr.cash-total-row { background: #f8fafc; font-weight: 700; }
+    tr.cash-total-row td { border-top: 2px solid #cbd5e1; }
   </style>
 </head>
 <body>
@@ -244,7 +261,7 @@
   </div>
 
   <div class="filter-bar">
-    <input type="search" id="search-input" placeholder="Search ticker or fund name..." />
+    <input type="search" id="search-input" placeholder="Search ticker, fund, or cash account..." />
     <select id="type-filter"><option value="">All Account Types</option></select>
     <select id="inst-filter"><option value="">All Institutions</option></select>
     <select id="curr-filter"><option value="">All Currencies</option></select>
@@ -286,13 +303,72 @@
     <tbody id="holdings-body"></tbody>
   </table>
 
+  <div id="cash-section" style="display:none;">
+    <div class="section-header-bar">
+      <div class="section-title">Cash Balances (Brokerage Cash &amp; Cash Accounts)</div>
+      <div class="section-meta" id="cash-config-status">Rates loaded from interest-rates.json</div>
+    </div>
+    <table class="main-table">
+      <thead>
+        <tr>
+          <th class="left">Account / Cash Type</th>
+          <th class="left">Institution</th>
+          <th class="left">Account Type</th>
+          <th>Cash Balance</th>
+          <th>Interest Rate</th>
+          <th>Annual Interest</th>
+          <th>Monthly Interest</th>
+          <th>Cash Share</th>
+        </tr>
+      </thead>
+      <tbody id="cash-body"></tbody>
+    </table>
+  </div>
+
   <script type="text/javascript">
     var SECURITY_ID_MER = {};
     var NAME_MER_RULES = [];
     var NORMALIZED_MER = {};
     var NORMALIZED_DETAILS = {};
+
+    var INTEREST_CONFIG = {
+      defaultRate: 0,
+      accountRates: {},
+      rules: []
+    };
+    var interestConfigLoaded = false;
+
     var usdToCadRate = 1.4428;
     var fxSourceLabel = "default";
+
+    function applyInterestConfig(cfg) {
+      var data = cfg || {};
+      INTEREST_CONFIG = {
+        defaultRate: typeof data.defaultRate === "number" ? data.defaultRate : 0,
+        accountRates: data.accountRates || {},
+        rules: Array.isArray(data.rules) ? data.rules : []
+      };
+    }
+
+    function lookupCashInterestRate(cashItem) {
+      var accountRates = INTEREST_CONFIG.accountRates || {};
+      if (cashItem.key && (cashItem.key in accountRates)) {
+        return { rate: Number(accountRates[cashItem.key] || 0), source: "Account" };
+      }
+
+      var rules = INTEREST_CONFIG.rules || [];
+      for (var i = 0; i < rules.length; i++) {
+        var r = rules[i];
+        if (!r || typeof r.rate !== "number") continue;
+        if (r.institution && cleanStr(cashItem.instName).indexOf(cleanStr(r.institution)) === -1) continue;
+        if (r.accountType && cleanStr(cashItem.acctType) !== cleanStr(r.accountType)) continue;
+        if (r.accountName && cleanStr(cashItem.accountName).indexOf(cleanStr(r.accountName)) === -1) continue;
+        if (r.currency && cleanStr(cashItem.origCurr) !== cleanStr(r.currency)) continue;
+        return { rate: Number(r.rate), source: "Rule" };
+      }
+
+      return { rate: Number(INTEREST_CONFIG.defaultRate || 0), source: "Default" };
+    }
 
     function fetchUsdCadRate() {
       return $.getJSON("https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json?recent=1")
@@ -442,12 +518,15 @@
     }
 
     function classifyAccount(inv, instEntry) {
-      var rawId = String(inv.investment || "");
+      var rawId = String(inv.investment || inv._id || inv.id || "");
       var parts = rawId.split(":");
       var slugPart = (parts[0] || "").toLowerCase();
       var codePart = (parts[1] || "").toLowerCase();
 
-      var meta = (instEntry && instEntry.accounts && instEntry.accounts[rawId]) || {};
+      var meta = (instEntry && instEntry.accounts && instEntry.accounts[rawId]) || {
+        name: inv.name || "",
+        type: inv.type || ""
+      };
       var metaName = (meta.name || "").toLowerCase();
       var metaType = (meta.type || "").toLowerCase();
 
@@ -462,7 +541,7 @@
       if (/\blira\b|\blif\b/.test(acctText)) return { type: "LIRA/LIF", category: "reg" };
       if (/\bcorp|\bcorporate\b|\bbusiness\b/.test(acctText)) return { type: "Corporate", category: "corp" };
       if (/\bmargin\b/.test(acctText)) return { type: "Margin", category: "taxable" };
-      if (/non-registered|non_registered|nonreg|\bcash\b|\bindividual\b|\bpersonal\b/.test(acctText)) {
+      if (/non-registered|non_registered|nonreg|\bcash\b|\bchequing\b|\bchecking\b|\bsavings\b|\bindividual\b|\bpersonal\b/.test(acctText)) {
         return { type: "Non-Registered", category: "taxable" };
       }
 
@@ -540,14 +619,101 @@
       return slices;
     }
 
-    function populateFilterDropdowns(slices) {
+    function extractCashSlices(institutions, positions) {
+      var instMap = buildInstitutionMap(institutions);
+      var cashRows = [];
+      var accountsWithCash = {};
+
+      (institutions || []).forEach(function (inst) {
+        var instId = String(inst._id || inst.id || "");
+        var instName = inst.name || inst.type || instId || "Unknown";
+        var instEntry = instMap[instId];
+
+        (inst.investments || []).forEach(function (inv) {
+          var invId = String(inv._id || inv.id || "");
+          var invName = inv.name || invId || "Cash Account";
+          var invType = cleanStr(inv.type || "");
+          var curr = (inv.currency || inst.currency || "CAD").toUpperCase();
+          var classified = classifyAccount(inv, instEntry);
+
+          var cashVal = 0;
+          var sourceKind = "Brokerage Cash";
+          var isBankCashAcct = /\b(CASH|CHEQUING|CHECKING|SAVINGS|HISA|BANK|MONEY_MARKET)\b/.test(invType + " " + cleanStr(invName));
+
+          if (typeof inv.cash === "number" && inv.cash !== 0) {
+            cashVal = inv.cash;
+          } else if (typeof inv.cash_balance === "number" && inv.cash_balance !== 0) {
+            cashVal = inv.cash_balance;
+          } else if (isBankCashAcct && typeof inv.balance === "number" && inv.balance !== 0) {
+            cashVal = inv.balance;
+            sourceKind = "Cash Account";
+          }
+
+          if (cashVal !== 0) {
+            var acctKey = invId || (instId + "::" + invName + "::" + curr);
+            accountsWithCash[acctKey] = true;
+            cashRows.push({
+              key: acctKey,
+              accountName: invName,
+              sourceKind: isBankCashAcct ? "Cash Account" : sourceKind,
+              instName: instName,
+              acctType: classified.type,
+              acctCategory: classified.category,
+              origCurr: curr,
+              curr: curr,
+              amount: cashVal
+            });
+          }
+        });
+      });
+
+      (positions || []).forEach(function (pos) {
+        var sec = pos.security || pos;
+        var sym = cleanStr(sec.symbol || pos.symbol);
+        var secType = cleanStr(sec.type || pos.type || sec.asset_class || pos.asset_class);
+        if (sym in NORMALIZED_MER) return;
+        var isCashPos = /\b(CASH|CURRENCY)\b/.test(secType) || sym === "CAD" || sym === "USD" || sym === "CASH";
+        if (!isCashPos) return;
+
+        var defaultCurr = (pos.currency || sec.currency || "CAD").toUpperCase();
+        (pos.investments || []).forEach(function (inv) {
+          var invId = String(inv.investment || "");
+          if (invId && accountsWithCash[invId]) return;
+          var instId = String(inv.institution || "");
+          var instEntry = instMap[instId];
+          var instName = instEntry ? instEntry.name : (instId || "Unknown");
+          var classified = classifyAccount(inv, instEntry);
+          var curr = (inv.currency || defaultCurr).toUpperCase();
+          var mv = Number(inv.market_value || 0);
+          if (mv === 0) return;
+
+          var metaName = (instEntry && instEntry.accounts && instEntry.accounts[invId] && instEntry.accounts[invId].name) || (sec.name || "Cash Balance");
+          cashRows.push({
+            key: invId || (instId + "::pos::" + curr),
+            accountName: metaName,
+            sourceKind: "Cash Position",
+            instName: instName,
+            acctType: classified.type,
+            acctCategory: classified.category,
+            origCurr: curr,
+            curr: curr,
+            amount: mv
+          });
+        });
+      });
+
+      return cashRows;
+    }
+
+    function populateFilterDropdowns(slices, cashSlices) {
       var prevType = $("#type-filter").val();
       var prevInst = $("#inst-filter").val();
       var prevCurr = $("#curr-filter").val();
 
-      var types = _.uniq(slices.map(function (s) { return s.acctType; })).sort();
-      var insts = _.uniq(slices.map(function (s) { return s.instName; })).sort();
-      var currs = _.uniq(slices.map(function (s) { return s.origCurr; })).sort();
+      var combined = slices.concat(cashSlices || []);
+      var types = _.uniq(combined.map(function (s) { return s.acctType; })).sort();
+      var insts = _.uniq(combined.map(function (s) { return s.instName; })).sort();
+      var currs = _.uniq(combined.map(function (s) { return s.origCurr; })).sort();
 
       $("#type-filter").html('<option value="">All Account Types</option>' +
         types.map(function (v) { return '<option value="' + _.escape(v) + '">' + _.escape(v) + '</option>'; }).join(""));
@@ -660,6 +826,98 @@
       $("#top-panel-meta").text(currencies.join(" & "));
       $("#top-panel-chev").text(topPanelExpanded ? "▼" : "▶");
       $("#top-panel-body").html(boxesHtml.join("")).toggle(topPanelExpanded);
+    }
+
+    function renderCashSection(rawCashList, convertToCad, activeFx, selType, selInst, selCurr, query) {
+      var convertedCash = rawCashList.map(function (c) {
+        var rateInfo = lookupCashInterestRate(c);
+        var isUsdConverted = convertToCad && c.origCurr === "USD";
+        var dispCurr = isUsdConverted ? "CAD" : c.origCurr;
+        var dispAmount = isUsdConverted ? c.amount * activeFx : c.amount;
+        var annualInt = dispAmount * (rateInfo.rate / 100);
+        return _.extend({}, c, {
+          curr: dispCurr,
+          amount: dispAmount,
+          rate: rateInfo.rate,
+          rateSource: rateInfo.source,
+          annualInt: annualInt,
+          monthlyInt: annualInt / 12
+        });
+      });
+
+      var filteredCash = convertedCash.filter(function (c) {
+        if (selType && c.acctType !== selType) return false;
+        if (selInst && c.instName !== selInst) return false;
+        if (selCurr && c.origCurr !== selCurr) return false;
+        if (query && cleanStr(c.accountName + " " + c.instName + " " + c.acctType + " " + c.sourceKind + " " + c.key).indexOf(query) === -1) return false;
+        return true;
+      });
+
+      if (filteredCash.length === 0) {
+        $("#cash-section").hide();
+        return;
+      }
+
+      $("#cash-section").show();
+      $("#cash-config-status").text(
+        interestConfigLoaded
+          ? "interest-rates.json • Default: " + Number(INTEREST_CONFIG.defaultRate || 0).toFixed(2) + "%"
+          : "interest-rates.json not found (using 0.00%)"
+      );
+
+      var cashTotalsByCurr = {};
+      filteredCash.forEach(function (c) {
+        if (!cashTotalsByCurr[c.curr]) cashTotalsByCurr[c.curr] = { amount: 0, annualInt: 0 };
+        cashTotalsByCurr[c.curr].amount += c.amount;
+        cashTotalsByCurr[c.curr].annualInt += c.annualInt;
+      });
+
+      var sortedCash = filteredCash.slice().sort(function (a, b) {
+        return b.amount - a.amount;
+      });
+
+      var $cbody = $("#cash-body").empty();
+
+      sortedCash.forEach(function (c) {
+        var currPool = (cashTotalsByCurr[c.curr] && cashTotalsByCurr[c.curr].amount) || 0;
+        var sharePct = currPool > 0 ? (c.amount / currPool) * 100 : 0;
+        var currBadge = c.origCurr !== c.curr
+          ? '<span class="pill pill-warn" title="Converted from ' + _.escape(c.origCurr) + ' @ ' + activeFx.toFixed(4) + '">' + _.escape(c.origCurr) + '→CAD</span>'
+          : '<span class="pill">' + _.escape(c.curr) + '</span>';
+
+        var rateBadge = c.rate > 0
+          ? '<span class="pill pill-div">' + c.rate.toFixed(2) + '%</span>'
+          : '<span class="pill pill-stock">0.00%</span>';
+
+        var $row = $("<tr></tr>");
+        $row.html(
+          '<td class="left"><div class="sec-sym">' + _.escape(c.accountName) + ' <span class="pill">' + _.escape(c.sourceKind) + '</span></div>' +
+          '<div class="sec-name" title="Key for interest-rates.json accountRates">' + _.escape(c.key) + '</div></td>' +
+          '<td class="left">' + _.escape(c.instName) + ' ' + currBadge + '</td>' +
+          '<td class="left">' + acctTypePillHtml(c.acctType, c.acctCategory) + '</td>' +
+          '<td><strong>' + fmtMoney(c.amount, c.curr) + '</strong></td>' +
+          '<td>' + rateBadge + ' <span class="share-txt">(' + _.escape(c.rateSource) + ')</span></td>' +
+          '<td style="color:var(--green);"><strong>' + fmtMoney(c.annualInt, c.curr) + '</strong></td>' +
+          '<td style="color:var(--green);">' + fmtMoney(c.monthlyInt, c.curr) + '</td>' +
+          '<td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:' + Math.min(100, Math.max(0, sharePct)).toFixed(1) + '%"></div></div><span class="share-txt">' + sharePct.toFixed(1) + '%</span></div></td>'
+        );
+        $cbody.append($row);
+      });
+
+      Object.keys(cashTotalsByCurr).forEach(function (curr) {
+        var tot = cashTotalsByCurr[curr];
+        var avgRate = tot.amount > 0 ? (tot.annualInt / tot.amount) * 100 : 0;
+        var $totRow = $('<tr class="cash-total-row"></tr>');
+        $totRow.html(
+          '<td class="left" colspan="3">Total Cash (' + _.escape(curr) + ')</td>' +
+          '<td>' + fmtMoney(tot.amount, curr) + '</td>' +
+          '<td>' + avgRate.toFixed(2) + '% avg</td>' +
+          '<td style="color:var(--green);">' + fmtMoney(tot.annualInt, curr) + '/yr</td>' +
+          '<td style="color:var(--green);">' + fmtMoney(tot.annualInt / 12, curr) + '/mo</td>' +
+          '<td>100.0%</td>'
+        );
+        $cbody.append($totRow);
+      });
     }
 
     function render() {
@@ -841,6 +1099,9 @@
 
       var anyExpanded = currentGroupKeys.some(function (k) { return !!expandedGroups[k]; });
       $("#toggle-all-btn").text(anyExpanded ? "Collapse All" : "Expand All");
+
+      var rawCashList = extractCashSlices(rawInstitutions, rawPositions);
+      renderCashSection(rawCashList, convertToCad, activeFx, selType, selInst, selCurr, query);
     }
 
     var addon, addonOptions;
@@ -861,6 +1122,18 @@
         return query;
       }
 
+      function fetchInterestConfig() {
+        return $.getJSON("./interest-rates.json?t=" + Date.now())
+          .then(function (cfg) {
+            interestConfigLoaded = true;
+            return cfg;
+          })
+          .catch(function () {
+            interestConfigLoaded = false;
+            return null;
+          });
+      }
+
       function loadAndCalculate() {
         $("#refresh-btn").attr("disabled", "disabled");
         $("#status").text("Fetching MER config, FX rate, and positions...");
@@ -870,13 +1143,18 @@
           $.getJSON("./mer-data.json?t=" + Date.now()),
           addon.api.getPositions(query),
           addon.api.getInstitutions(query),
-          fetchUsdCadRate()
+          fetchUsdCadRate(),
+          fetchInterestConfig()
         ])
           .then(function (results) {
             applyMerConfig(results[0]);
             rawPositions = results[1] || [];
             rawInstitutions = results[2] || [];
-            populateFilterDropdowns(normalizeSlices(rawPositions, rawInstitutions));
+            applyInterestConfig(results[4]);
+            populateFilterDropdowns(
+              normalizeSlices(rawPositions, rawInstitutions),
+              extractCashSlices(rawInstitutions, rawPositions)
+            );
             render();
             $("#status").text("Updated " + new Date().toLocaleTimeString() + " • USD/CAD " + usdToCadRate.toFixed(4) + " (" + fxSourceLabel + ")");
           })
