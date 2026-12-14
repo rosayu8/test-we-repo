@@ -1,0 +1,23 @@
+{
+  "defaultRate": 0.0,
+  "accountRates": {
+    "example:wealthsimple:cash": 2.75
+  },
+  "rules": [
+    {
+      "institution": "Wealthsimple",
+      "accountName": "Cash",
+      "rate": 2.75
+    },
+    {
+      "institution": "Interactive Brokers",
+      "currency": "USD",
+      "rate": 3.83
+    },
+    {
+      "institution": "Interactive Brokers",
+      "currency": "CAD",
+      "rate": 2.45
+    }
+  ]
+}
