@@ -4,12 +4,12 @@
     "CASH.TO": 0.11,
     "CBIL.TO": 0.11,
     "EDGE.TO": 0.45,
-    "HSAV.TO": 0.20,
+    "HSAV.TO": 0.2,
     "TGRO.TO": 0.17,
     "VDU.TO": 0.21,
     "VEE.TO": 0.24,
-    "VEQT.TO": 0.20,
-    "VGRO.TO": 0.20,
+    "VEQT.TO": 0.2,
+    "VGRO.TO": 0.2,
     "VVL.TO": 0.38,
     "XEF.TO": 0.22,
     "XEQT.TO": 0.19,
@@ -33,10 +33,10 @@
     "AVDV": 0.36,
     "BOXX": 0.19,
     "EMXC": 0.25,
-    "EWG": 0.50,
-    "EWL": 0.50,
-    "EWS": 0.50,
-    "EWU": 0.50,
+    "EWG": 0.5,
+    "EWL": 0.5,
+    "EWS": 0.5,
+    "EWU": 0.5,
     "EWY": 0.59,
     "FLIN": 0.19,
     "ICF": 0.32,
@@ -44,13 +44,13 @@
     "IJR": 0.06,
     "IXC": 0.44,
     "REET": 0.14,
-    "SCZ": 0.40,
+    "SCZ": 0.4,
     "SGOV": 0.09,
     "SPEM": 0.07,
     "SPTM": 0.03,
     "SPYG": 0.04,
     "SPYV": 0.04,
-    "VFH": 0.10,
+    "VFH": 0.1,
     "VOO": 0.03,
     "VT": 0.07
   },
@@ -58,9 +58,403 @@
     "59545931bcedf20007272f7b": 0.46
   },
   "nameMerRules": [
-    { "match": "BLK LP INDEX 2040", "mer": 0.46 },
-    { "match": "BLK LP INDEX 2050", "mer": 0.46 },
-    { "match": "AVANTIS CIBC", "mer": 0.35 },
-    { "match": "HIGH INT SVGS", "mer": 0.11 }
-  ]
+    {
+      "match": "BLK LP INDEX 2040",
+      "mer": 0.46
+    },
+    {
+      "match": "BLK LP INDEX 2050",
+      "mer": 0.46
+    },
+    {
+      "match": "AVANTIS CIBC",
+      "mer": 0.35
+    },
+    {
+      "match": "HIGH INT SVGS",
+      "mer": 0.11
+    }
+  ],
+  "fundDetails": {
+    "XEF.TO": {
+      "topHoldings": [
+        {
+          "symbol": "ASML",
+          "name": "ASML HOLDING",
+          "weight": 2.14
+        },
+        {
+          "symbol": "ROP",
+          "name": "ROCHE PS PAR AG",
+          "weight": 1.35
+        },
+        {
+          "symbol": "AZN",
+          "name": "ASTRAZENECA PLC",
+          "weight": 1.18
+        },
+        {
+          "symbol": "NOVN",
+          "name": "NOVARTIS AG",
+          "weight": 1.18
+        },
+        {
+          "symbol": "HSBA",
+          "name": "HSBC HOLDINGS PLC",
+          "weight": 1.13
+        },
+        {
+          "symbol": "SHEL",
+          "name": "SHELL",
+          "weight": 1.11
+        },
+        {
+          "symbol": "NESN",
+          "name": "NESTLE SA",
+          "weight": 1.1
+        },
+        {
+          "symbol": "SIE",
+          "name": "SIEMENS N AG",
+          "weight": 0.85
+        },
+        {
+          "symbol": "8306",
+          "name": "MITSUBISHI UFJ FINANCIAL GROUP",
+          "weight": 0.85
+        },
+        {
+          "symbol": "7203",
+          "name": "TOYOTA MOTOR",
+          "weight": 0.83
+        }
+      ],
+      "updatedAt": "2026-12-14"
+    },
+    "XGRO.TO": {
+      "topHoldings": [
+        {
+          "symbol": "ITOT",
+          "name": "ISHARES CORE S&P TOTAL U.S. STOCK",
+          "weight": 35.83
+        },
+        {
+          "symbol": "XBB",
+          "name": "ISHS CORE CAD UNIV BND IDX ETF (CA",
+          "weight": 13.13
+        },
+        {
+          "symbol": "XSH",
+          "name": "iShares Core CAD ST Cor Bd Index",
+          "weight": 3.06
+        },
+        {
+          "symbol": "RY",
+          "name": "ROYAL BANK OF CANADA",
+          "weight": 2.96
+        },
+        {
+          "symbol": "AAPL",
+          "name": "APPLE",
+          "weight": 2.58
+        },
+        {
+          "symbol": "SHOP",
+          "name": "SHOPIFY SUBORDINATE VOTING CLASS A",
+          "weight": 2.28
+        },
+        {
+          "symbol": "TD",
+          "name": "TORONTO DOMINION",
+          "weight": 2.1
+        },
+        {
+          "symbol": "GOVT",
+          "name": "ISHARES US TREASURY BOND ETF",
+          "weight": 1.99
+        },
+        {
+          "symbol": "USIG",
+          "name": "ISHARES BROAD USD INVESTMENT G",
+          "weight": 1.97
+        },
+        {
+          "symbol": "MSFT",
+          "name": "MICROSOFT",
+          "weight": 1.7
+        }
+      ],
+      "updatedAt": "2026-12-14"
+    },
+    "XHC.TO": {
+      "topHoldings": [
+        {
+          "symbol": "IXJ",
+          "name": "ISHARES GLOBAL HEALTHCARE ETF TRUS",
+          "weight": 100.33
+        },
+        {
+          "symbol": "LLY",
+          "name": "ELI LILLY",
+          "weight": 11.59
+        },
+        {
+          "symbol": "JNJ",
+          "name": "JOHNSON & JOHNSON",
+          "weight": 6.56
+        },
+        {
+          "symbol": "ABBV",
+          "name": "ABBVIE",
+          "weight": 5.41
+        },
+        {
+          "symbol": "MRK",
+          "name": "MERCK & CO",
+          "weight": 3.97
+        },
+        {
+          "symbol": "ROP",
+          "name": "ROCHE PS PAR AG",
+          "weight": 3.72
+        },
+        {
+          "symbol": "UNH",
+          "name": "UNITEDHEALTH GROUP",
+          "weight": 3.55
+        },
+        {
+          "symbol": "AZN",
+          "name": "ASTRAZENECA PLC",
+          "weight": 3.34
+        },
+        {
+          "symbol": "NOVN",
+          "name": "NOVARTIS AG",
+          "weight": 3.24
+        },
+        {
+          "symbol": "AMGN",
+          "name": "AMGEN INC",
+          "weight": 2.96
+        }
+      ],
+      "updatedAt": "2026-12-14"
+    },
+    "XQQ.TO": {
+      "topHoldings": [
+        {
+          "symbol": "AAPL",
+          "name": "APPLE",
+          "weight": 8.74
+        },
+        {
+          "symbol": "MSFT",
+          "name": "MICROSOFT",
+          "weight": 5.77
+        },
+        {
+          "symbol": "NVDA",
+          "name": "NVIDIA",
+          "weight": 5.43
+        },
+        {
+          "symbol": "AMZN",
+          "name": "AMAZON.COM INC",
+          "weight": 4.81
+        },
+        {
+          "symbol": "MU",
+          "name": "MICRON TECHNOLOGY",
+          "weight": 4.17
+        },
+        {
+          "symbol": "META",
+          "name": "META PLATFORMS CLASS A",
+          "weight": 3.61
+        },
+        {
+          "symbol": "AMD",
+          "name": "ADVANCED MICRO DEVICES",
+          "weight": 3.35
+        },
+        {
+          "symbol": "TSLA",
+          "name": "TESLA INC",
+          "weight": 3.24
+        },
+        {
+          "symbol": "SPCX",
+          "name": "SPACE EXPLORATION TECHNOLOGIES COR",
+          "weight": 3.03
+        },
+        {
+          "symbol": "AVGO",
+          "name": "BROADCOM INC",
+          "weight": 2.95
+        }
+      ],
+      "updatedAt": "2026-12-14"
+    },
+    "XRE.TO": {
+      "topHoldings": [
+        {
+          "symbol": "REI.UN",
+          "name": "RIOCAN REAL ESTATE INVESTMENT TRUS",
+          "weight": 13.5
+        },
+        {
+          "symbol": "GRT.UN",
+          "name": "GRANITE REAL ESTATE INVESTMENT STA",
+          "weight": 11.67
+        },
+        {
+          "symbol": "FCR.UN",
+          "name": "FIRST CAPITAL REALTY REAL ESTATE I",
+          "weight": 10.61
+        },
+        {
+          "symbol": "CAR.UN",
+          "name": "CANADIAN APARTMENT PROPERTIES REAL",
+          "weight": 10.12
+        },
+        {
+          "symbol": "CHP.UN",
+          "name": "CHOICE PROPERTIES REAL ESTATE INVE",
+          "weight": 9.26
+        },
+        {
+          "symbol": "SRU.UN",
+          "name": "SMARTCENTRES RL ESTATE INVESTMENT",
+          "weight": 7.61
+        },
+        {
+          "symbol": "DIR.UN",
+          "name": "DREAM INDUSTRIAL REAL ESTATE INVES",
+          "weight": 7.51
+        },
+        {
+          "symbol": "PMZ.UN",
+          "name": "PRIMARIS REAL ESTATE INVESTMENT UN",
+          "weight": 6.14
+        },
+        {
+          "symbol": "HR.UN",
+          "name": "HANDR REAL ESTATE INVESTMENT TRUST",
+          "weight": 5.41
+        },
+        {
+          "symbol": "BEI.UN",
+          "name": "BOARDWALK REAL ESTATE INVESTMENT T",
+          "weight": 4.85
+        }
+      ],
+      "updatedAt": "2026-12-14"
+    },
+    "XSP.TO": {
+      "topHoldings": [
+        {
+          "symbol": "IVV",
+          "name": "ISHARES CORE S&P ETF TRUST",
+          "weight": 100.65
+        },
+        {
+          "symbol": "AAPL",
+          "name": "APPLE",
+          "weight": 8.15
+        },
+        {
+          "symbol": "MSFT",
+          "name": "MICROSOFT",
+          "weight": 5.39
+        },
+        {
+          "symbol": "NVDA",
+          "name": "NVIDIA",
+          "weight": 5.09
+        },
+        {
+          "symbol": "AMZN",
+          "name": "AMAZON.COM INC",
+          "weight": 4.09
+        },
+        {
+          "symbol": "AVGO",
+          "name": "BROADCOM INC",
+          "weight": 2.75
+        },
+        {
+          "symbol": "GOOGL",
+          "name": "ALPHABET CLASS A",
+          "weight": 2.6
+        },
+        {
+          "symbol": "META",
+          "name": "META PLATFORMS CLASS A",
+          "weight": 2.5
+        },
+        {
+          "symbol": "GOOG",
+          "name": "ALPHABET CLASS C",
+          "weight": 2.08
+        },
+        {
+          "symbol": "LLY",
+          "name": "ELI LILLY",
+          "weight": 1.81
+        }
+      ],
+      "updatedAt": "2026-12-14"
+    },
+    "XST.TO": {
+      "topHoldings": [
+        {
+          "symbol": "L",
+          "name": "LOBLAW COMPANIES LTD",
+          "weight": 26.42
+        },
+        {
+          "symbol": "ATD",
+          "name": "ALIMENTATION COUCHE TARD INC",
+          "weight": 24.15
+        },
+        {
+          "symbol": "MRU",
+          "name": "METRO",
+          "weight": 15.42
+        },
+        {
+          "symbol": "WN",
+          "name": "GEORGE WESTON",
+          "weight": 14.33
+        },
+        {
+          "symbol": "SAP",
+          "name": "SAPUTO",
+          "weight": 8.19
+        },
+        {
+          "symbol": "EMP.A",
+          "name": "EMPIRE CLASS A",
+          "weight": 4.39
+        },
+        {
+          "symbol": "PBH",
+          "name": "PREMIUM BRANDS HOLDINGS",
+          "weight": 2.92
+        },
+        {
+          "symbol": "NWC",
+          "name": "NORTH WEST COMPANY INC",
+          "weight": 2.34
+        },
+        {
+          "symbol": "MFI",
+          "name": "MAPLE LEAF FOODS",
+          "weight": 1.7
+        }
+      ],
+      "updatedAt": "2026-12-14"
+    }
+  }
 }
