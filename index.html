@@ -54,25 +54,6 @@
     }
     button.secondary:hover { background: #e2e8f0; }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
-    .seg-group {
-      display: inline-flex;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      overflow: hidden;
-    }
-    .seg-btn {
-      border: none;
-      border-right: 1px solid var(--border);
-      border-radius: 0;
-      background: var(--surface);
-      cursor: pointer;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--muted);
-    }
-    .seg-btn:last-child { border-right: none; }
-    .seg-btn.active { background: var(--primary); color: #fff; }
     .status-text { font-size: 12px; color: var(--muted); margin-left: auto; }
 
     .cards {
@@ -127,10 +108,11 @@
     }
     tr.group-header:hover { background: #e0e7ff; }
     tr.group-header td { padding: 9px 10px; border-top: 1px solid #c7d2fe; border-bottom: 1px solid #c7d2fe; }
+    tr.child-row td:first-child { padding-left: 26px; }
     .chevron { display: inline-block; width: 15px; font-size: 11px; color: var(--primary); }
 
     .sec-sym { font-weight: 700; font-size: 13px; }
-    .sec-name { font-size: 11px; color: var(--muted); max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sec-name { font-size: 11px; color: var(--muted); max-width: 280px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .pill {
       display: inline-block;
       padding: 2px 6px;
@@ -155,12 +137,6 @@
 <body>
   <div class="toolbar">
     <button type="button" class="primary" disabled="disabled" id="refresh-btn">Refresh</button>
-    <div class="seg-group" role="group" aria-label="Grouping mode">
-      <button type="button" class="seg-btn active" data-group="acctType">By Account Type</button>
-      <button type="button" class="seg-btn" data-group="account">By Account</button>
-      <button type="button" class="seg-btn" data-group="institution">By Institution</button>
-      <button type="button" class="seg-btn" data-group="flat">Merged by Security</button>
-    </div>
     <button type="button" class="secondary" id="toggle-all-btn">Expand All</button>
     <span class="status-text" id="status">Waiting for Wealthica...</span>
   </div>
@@ -198,9 +174,8 @@
   <table>
     <thead>
       <tr>
-        <th class="left sortable" data-sort="sym">Security</th>
-        <th class="left sortable" data-sort="acctType">Account Type</th>
-        <th class="left sortable" data-sort="context" id="col-context">Institution</th>
+        <th class="left sortable" data-sort="sym">Account Type / Security</th>
+        <th class="left sortable" data-sort="inst">Institution</th>
         <th class="sortable" data-sort="mv">Market Value</th>
         <th class="sortable" data-sort="mer">MER</th>
         <th class="sortable" data-sort="fee">Annual Fee ▼</th>
@@ -357,17 +332,8 @@
       return { type: "Other", category: "taxable" };
     }
 
-    function getAccountDisplayName(inv, instEntry, acctType) {
-      var rawId = String(inv.investment || "");
-      var meta = (instEntry && instEntry.accounts && instEntry.accounts[rawId]) || {};
-      if (meta.name) return meta.name;
-      var instName = (instEntry && instEntry.name) || "Account";
-      return instName + " (" + acctType + ")";
-    }
-
     var rawPositions = [];
     var rawInstitutions = [];
-    var groupMode = "acctType";
     var sortField = "fee";
     var sortDir = -1;
     var expandedGroups = {};
@@ -390,7 +356,6 @@
             sym: sym,
             name: name,
             instName: "Other",
-            acctName: "General",
             acctType: "Other",
             acctCategory: "taxable",
             curr: defaultCurr,
@@ -405,7 +370,6 @@
             var instEntry = instMap[instId];
             var instName = instEntry ? instEntry.name : (instId || "Unknown");
             var classified = classifyAccount(inv, instEntry);
-            var acctName = getAccountDisplayName(inv, instEntry, classified.type);
             var curr = (inv.currency || defaultCurr).toUpperCase();
             var mv = Number(inv.market_value || 0);
 
@@ -413,7 +377,6 @@
               sym: sym,
               name: name,
               instName: instName,
-              acctName: acctName,
               acctType: classified.type,
               acctCategory: classified.category,
               curr: curr,
@@ -454,8 +417,7 @@
       return rows.slice().sort(function (a, b) {
         var cmp = 0;
         if (sortField === "sym") cmp = a.sym.localeCompare(b.sym);
-        else if (sortField === "acctType") cmp = a.acctType.localeCompare(b.acctType);
-        else if (sortField === "context") cmp = a.contextLabel.localeCompare(b.contextLabel);
+        else if (sortField === "inst") cmp = a.instName.localeCompare(b.instName);
         else if (sortField === "mv") cmp = a.mv - b.mv;
         else if (sortField === "mer") cmp = a.mer - b.mer;
         else if (sortField === "fee" || sortField === "share") cmp = a.fee - b.fee;
@@ -516,125 +478,69 @@
       var $tbody = $("#holdings-body").empty();
       currentGroupKeys = [];
 
-      function buildRowHtml(r) {
-        var merBadge = '<span class="pill">' + r.mer.toFixed(2) + '%</span>';
-        if (r.status === "stock") merBadge = '<span class="pill pill-stock">0.00% Stock</span>';
-        if (r.status === "unknown") merBadge = '<span class="pill pill-warn">0.00% Unmapped</span>';
+      var groups = {};
+      tableSlices.forEach(function (s) {
+        var gKey = s.acctType + " (" + s.curr + ")";
+        if (!groups[gKey]) {
+          groups[gKey] = {
+            key: gKey,
+            acctType: s.acctType,
+            acctCategory: s.acctCategory,
+            curr: s.curr,
+            mv: 0,
+            fee: 0,
+            items: []
+          };
+        }
+        groups[gKey].mv += s.mv;
+        groups[gKey].fee += s.fee;
+        groups[gKey].items.push(s);
+      });
 
-        var currFeePool = (totalsByCurr[r.curr] && totalsByCurr[r.curr].fee) || 0;
-        var sharePct = currFeePool > 0 ? (r.fee / currFeePool) * 100 : 0;
+      var sortedGroups = Object.keys(groups)
+        .map(function (k) { return groups[k]; })
+        .sort(function (a, b) { return b.fee - a.fee || b.mv - a.mv; });
 
-        return '<tr>' +
-          '<td class="left"><div class="sec-sym">' + _.escape(r.sym) + '</div><div class="sec-name" title="' + _.escape(r.name) + '">' + _.escape(r.name) + '</div></td>' +
-          '<td class="left">' + acctTypePillHtml(r.acctType, r.acctCategory) + '</td>' +
-          '<td class="left">' + _.escape(r.contextLabel) + ' <span class="pill">' + _.escape(r.curr) + '</span></td>' +
-          '<td>' + fmtMoney(r.mv, r.curr) + '</td>' +
-          '<td>' + merBadge + '</td>' +
-          '<td><strong>' + fmtMoney(r.fee, r.curr) + '</strong></td>' +
-          '<td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:' + Math.min(100, sharePct).toFixed(1) + '%"></div></div><span class="share-txt">' + sharePct.toFixed(1) + '%</span></div></td>' +
-        '</tr>';
-      }
+      sortedGroups.forEach(function (g) {
+        currentGroupKeys.push(g.key);
+        var isExpanded = !!expandedGroups[g.key];
+        var wMer = g.mv > 0 ? (g.fee / g.mv) * 100 : 0;
+        var currFeePool = (totalsByCurr[g.curr] && totalsByCurr[g.curr].fee) || 0;
+        var groupShare = currFeePool > 0 ? (g.fee / currFeePool) * 100 : 0;
 
-      if (groupMode === "flat") {
-        $("#toggle-all-btn").hide();
-        $("#col-context").text("Institutions Held");
-        var merged = {};
-        tableSlices.forEach(function (s) {
-          var key = s.sym + "||" + s.curr;
-          if (!merged[key]) {
-            merged[key] = {
-              sym: s.sym,
-              name: s.name,
-              curr: s.curr,
-              mv: 0,
-              mer: s.mer,
-              fee: 0,
-              status: s.status,
-              types: [],
-              insts: []
-            };
-          }
-          merged[key].mv += s.mv;
-          merged[key].fee += s.fee;
-          if (merged[key].types.indexOf(s.acctType) === -1) merged[key].types.push(s.acctType);
-          if (merged[key].insts.indexOf(s.instName) === -1) merged[key].insts.push(s.instName);
-        });
+        var $hdr = $('<tr class="group-header"></tr>').attr("data-gkey", g.key);
+        $hdr.append('<td class="left" colspan="2"><span class="chevron">' + (isExpanded ? "▼" : "▶") + '</span>' +
+          acctTypePillHtml(g.acctType, g.acctCategory) + ' ' + _.escape(g.curr) +
+          ' <span class="pill">' + g.items.length + '</span></td>');
+        $hdr.append('<td>' + fmtMoney(g.mv, g.curr) + '</td>');
+        $hdr.append('<td>' + wMer.toFixed(3) + '%</td>');
+        $hdr.append('<td>' + fmtMoney(g.fee, g.curr) + '/yr</td>');
+        $hdr.append('<td><span class="share-txt">' + groupShare.toFixed(1) + '%</span></td>');
+        $tbody.append($hdr);
 
-        var flatRows = sortRows(Object.keys(merged).map(function (k) {
-          var m = merged[k];
-          m.acctType = m.types.join(", ");
-          m.acctCategory = m.types.length === 1 ? "reg" : "taxable";
-          m.contextLabel = m.insts.join(", ");
-          return m;
-        }));
+        if (isExpanded) {
+          sortRows(g.items).forEach(function (r) {
+            var merBadge = '<span class="pill">' + r.mer.toFixed(2) + '%</span>';
+            if (r.status === "stock") merBadge = '<span class="pill pill-stock">0.00% Stock</span>';
+            if (r.status === "unknown") merBadge = '<span class="pill pill-warn">0.00% Unmapped</span>';
 
-        flatRows.forEach(function (r) { $tbody.append(buildRowHtml(r)); });
-      } else {
-        $("#toggle-all-btn").show();
-        if (groupMode === "acctType") $("#col-context").text("Institution");
-        else if (groupMode === "account") $("#col-context").text("Institution");
-        else $("#col-context").text("Account");
+            var sharePct = currFeePool > 0 ? (r.fee / currFeePool) * 100 : 0;
 
-        var groups = {};
-        tableSlices.forEach(function (s) {
-          var gKey, badgeType = s.acctType, badgeCat = s.acctCategory;
-          if (groupMode === "acctType") {
-            gKey = s.acctType + " (" + s.curr + ")";
-          } else if (groupMode === "account") {
-            gKey = s.instName + " — " + s.acctType + " (" + s.curr + ")";
-          } else {
-            gKey = s.instName + " (" + s.curr + ")";
-            badgeType = "";
-          }
+            var rowHtml = '<tr class="child-row">' +
+              '<td class="left"><div class="sec-sym">' + _.escape(r.sym) + '</div><div class="sec-name" title="' + _.escape(r.name) + '">' + _.escape(r.name) + '</div></td>' +
+              '<td class="left">' + _.escape(r.instName) + ' <span class="pill">' + _.escape(r.curr) + '</span></td>' +
+              '<td>' + fmtMoney(r.mv, r.curr) + '</td>' +
+              '<td>' + merBadge + '</td>' +
+              '<td><strong>' + fmtMoney(r.fee, r.curr) + '</strong></td>' +
+              '<td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:' + Math.min(100, sharePct).toFixed(1) + '%"></div></div><span class="share-txt">' + sharePct.toFixed(1) + '%</span></div></td>' +
+            '</tr>';
+            $tbody.append(rowHtml);
+          });
+        }
+      });
 
-          if (!groups[gKey]) {
-            groups[gKey] = {
-              key: gKey,
-              curr: s.curr,
-              badgeType: badgeType,
-              badgeCat: badgeCat,
-              mv: 0,
-              fee: 0,
-              items: []
-            };
-          }
-          groups[gKey].mv += s.mv;
-          groups[gKey].fee += s.fee;
-          groups[gKey].items.push(_.extend({}, s, {
-            contextLabel: groupMode === "institution" ? s.acctName : s.instName
-          }));
-        });
-
-        var sortedGroups = Object.keys(groups)
-          .map(function (k) { return groups[k]; })
-          .sort(function (a, b) { return b.fee - a.fee || b.mv - a.mv; });
-
-        sortedGroups.forEach(function (g) {
-          currentGroupKeys.push(g.key);
-          var isExpanded = !!expandedGroups[g.key];
-          var wMer = g.mv > 0 ? (g.fee / g.mv) * 100 : 0;
-          var currFeePool = (totalsByCurr[g.curr] && totalsByCurr[g.curr].fee) || 0;
-          var groupShare = currFeePool > 0 ? (g.fee / currFeePool) * 100 : 0;
-
-          var typeBadge = g.badgeType ? " " + acctTypePillHtml(g.badgeType, g.badgeCat) : "";
-          var $hdr = $('<tr class="group-header"></tr>').attr("data-gkey", g.key);
-          $hdr.append('<td class="left" colspan="3"><span class="chevron">' + (isExpanded ? "▼" : "▶") + '</span>' + _.escape(g.key) + typeBadge + ' <span class="pill">' + g.items.length + '</span></td>');
-          $hdr.append('<td>' + fmtMoney(g.mv, g.curr) + '</td>');
-          $hdr.append('<td>' + wMer.toFixed(3) + '%</td>');
-          $hdr.append('<td>' + fmtMoney(g.fee, g.curr) + '/yr</td>');
-          $hdr.append('<td><span class="share-txt">' + groupShare.toFixed(1) + '%</span></td>');
-          $tbody.append($hdr);
-
-          if (isExpanded) {
-            sortRows(g.items).forEach(function (r) {
-              $tbody.append(buildRowHtml(r));
-            });
-          }
-        });
-
-        var anyExpanded = currentGroupKeys.some(function (k) { return !!expandedGroups[k]; });
-        $("#toggle-all-btn").text(anyExpanded ? "Collapse All" : "Expand All");
-      }
+      var anyExpanded = currentGroupKeys.some(function (k) { return !!expandedGroups[k]; });
+      $("#toggle-all-btn").text(anyExpanded ? "Collapse All" : "Expand All");
     }
 
     var addon, addonOptions;
@@ -678,14 +584,6 @@
             $("#refresh-btn").removeAttr("disabled");
           });
       }
-
-      $(".seg-btn").on("click", function () {
-        $(".seg-btn").removeClass("active");
-        $(this).addClass("active");
-        groupMode = $(this).data("group");
-        expandedGroups = {};
-        render();
-      });
 
       $("#holdings-body").on("click", "tr.group-header", function () {
         var key = $(this).attr("data-gkey");
