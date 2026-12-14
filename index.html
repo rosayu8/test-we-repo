@@ -282,6 +282,10 @@
     var NORMALIZED_MER = {};
     var NORMALIZED_DETAILS = {};
 
+    var UNDERLYING_ALIASES = {
+      "UN": "VUN"
+    };
+
     function applyMerConfig(cfg) {
       var data = cfg || {};
       SECURITY_ID_MER = data.securityIdMer || {};
@@ -308,6 +312,19 @@
 
     function cleanStr(val) {
       return String(val || "").replace(/\s+/g, " ").toUpperCase().trim();
+    }
+
+    function getDetailsForSymbol(rawSym) {
+      var clean = cleanStr(rawSym);
+      if (!clean) return null;
+      var base = clean.split(".")[0];
+      var aliased = UNDERLYING_ALIASES[base] || base;
+      return (
+        NORMALIZED_DETAILS[clean] ||
+        NORMALIZED_DETAILS[base] ||
+        NORMALIZED_DETAILS[aliased] ||
+        null
+      );
     }
 
     function looksLikeFund(sec, posOrSec) {
@@ -537,6 +554,36 @@
       return '<span class="' + cls + '">' + _.escape(type) + '</span>';
     }
 
+    function expandHoldingsRecursive(holdingsList, parentDollarValue, rootSourceSym, exposureMap, visited) {
+      (holdingsList || []).forEach(function (h) {
+        var rawSym = cleanStr(h.symbol || h.name);
+        if (!rawSym) return;
+        var baseKey = rawSym.split(".")[0];
+        var normKey = UNDERLYING_ALIASES[baseKey] || baseKey;
+        var dollarVal = parentDollarValue * (Number(h.weight || 0) / 100);
+        if (!(dollarVal > 0)) return;
+
+        var childDetails = !visited[normKey] ? getDetailsForSymbol(rawSym) : null;
+        if (childDetails && Array.isArray(childDetails.topHoldings) && childDetails.topHoldings.length > 0) {
+          var nextVisited = _.extend({}, visited);
+          nextVisited[normKey] = true;
+          expandHoldingsRecursive(childDetails.topHoldings, dollarVal, rootSourceSym, exposureMap, nextVisited);
+          return;
+        }
+
+        if (!exposureMap[normKey]) {
+          exposureMap[normKey] = {
+            symbol: normKey,
+            name: h.name || normKey,
+            value: 0,
+            sources: {}
+          };
+        }
+        exposureMap[normKey].value += dollarVal;
+        exposureMap[normKey].sources[rootSourceSym] = (exposureMap[normKey].sources[rootSourceSym] || 0) + dollarVal;
+      });
+    }
+
     function computeAggregateTopHoldings(slices, targetCurr) {
       var exposureMap = {};
       var totalPool = 0;
@@ -546,19 +593,9 @@
         totalPool += s.mv;
 
         if (s.topHoldings && s.topHoldings.length > 0) {
-          s.topHoldings.forEach(function (h) {
-            var hSym = cleanStr(h.symbol || h.name);
-            if (!hSym) return;
-            var key = hSym.split(".")[0];
-            var dollarVal = s.mv * (Number(h.weight || 0) / 100);
-            if (!(dollarVal > 0)) return;
-
-            if (!exposureMap[key]) {
-              exposureMap[key] = { symbol: h.symbol || key, name: h.name || key, value: 0, sources: {} };
-            }
-            exposureMap[key].value += dollarVal;
-            exposureMap[key].sources[s.sym] = (exposureMap[key].sources[s.sym] || 0) + dollarVal;
-          });
+          var visited = {};
+          visited[cleanStr(s.sym).split(".")[0]] = true;
+          expandHoldingsRecursive(s.topHoldings, s.mv, s.sym, exposureMap, visited);
         } else if (s.status === "stock" && s.sym !== "—") {
           var stockKey = cleanStr(s.sym).split(".")[0];
           if (!exposureMap[stockKey]) {
