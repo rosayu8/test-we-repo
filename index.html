@@ -60,7 +60,7 @@
 
     .cards {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 10px;
       margin-bottom: 16px;
     }
@@ -72,8 +72,11 @@
     }
     .card-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
     .card-value { font-size: 17px; font-weight: 700; margin-top: 4px; line-height: 1.3; }
-    .card-value small { font-size: 11px; font-weight: 500; color: var(--muted); }
+    .card-value small { font-size: 11px; font-weight: 500; color: var(--muted); display: inline-block; }
+    .card-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
     .card-div .card-value { color: var(--green); }
+    .card-cash { border-left: 3px solid #0284c7; }
+    .card-t1135 { border-left: 3px solid #7c3aed; }
 
     .filter-bar {
       display: flex;
@@ -199,6 +202,7 @@
     .pill-corp { background: #fae8ff; color: #86198f; }
     .pill-reg  { background: #dcfce7; color: #15803d; }
     .pill-warn { background: #fef3c7; color: #92400e; }
+    .pill-alert { background: #fee2e2; color: #b91c1c; }
     .pill-stock { background: #f8fafc; color: #94a3b8; font-weight: 500; }
     .pill-div { background: var(--green-bg); color: var(--green); }
     .pill-hld { background: #e0e7ff; color: #3730a3; font-size: 10px; }
@@ -257,6 +261,21 @@
     <div class="card card-div">
       <div class="card-label">Weighted Avg Yield</div>
       <div class="card-value" id="weighted-yield">—</div>
+    </div>
+    <div class="card card-cash">
+      <div class="card-label">Interest-Earning Cash</div>
+      <div class="card-value" id="interest-earning-balance">—</div>
+      <div class="card-sub" id="interest-earning-sub"></div>
+    </div>
+    <div class="card card-div card-cash">
+      <div class="card-label">Projected Interest (12M)</div>
+      <div class="card-value" id="total-cash-interest">—</div>
+      <div class="card-sub" id="total-cash-interest-sub"></div>
+    </div>
+    <div class="card card-t1135" title="Non-registered & corporate USD holdings market value vs. CRA T1135 $100,000 CAD foreign property threshold (note: CRA threshold is based on cost amount / ACB)">
+      <div class="card-label">USD Assets (T1135 Check)</div>
+      <div class="card-value" id="usd-assets-t1135">—</div>
+      <div class="card-sub" id="usd-assets-t1135-sub"></div>
     </div>
   </div>
 
@@ -828,7 +847,7 @@
       $("#top-panel-body").html(boxesHtml.join("")).toggle(topPanelExpanded);
     }
 
-    function renderCashSection(rawCashList, convertToCad, activeFx, selType, selInst, selCurr, query) {
+    function renderCashSectionAndCards(rawCashList, convertToCad, activeFx, selType, selInst, selCurr, query) {
       var convertedCash = rawCashList.map(function (c) {
         var rateInfo = lookupCashInterestRate(c);
         var isUsdConverted = convertToCad && c.origCurr === "USD";
@@ -853,6 +872,42 @@
         return true;
       });
 
+      var cashTotalsByCurr = {};
+      filteredCash.forEach(function (c) {
+        if (!cashTotalsByCurr[c.curr]) {
+          cashTotalsByCurr[c.curr] = { totalCash: 0, earningBalance: 0, annualInt: 0 };
+        }
+        cashTotalsByCurr[c.curr].totalCash += c.amount;
+        if (c.rate > 0) {
+          cashTotalsByCurr[c.curr].earningBalance += c.amount;
+        }
+        cashTotalsByCurr[c.curr].annualInt += c.annualInt;
+      });
+
+      var cashCurrs = Object.keys(cashTotalsByCurr);
+      if (cashCurrs.length === 0) {
+        $("#interest-earning-balance").html("$0.00 <small>CAD</small>");
+        $("#interest-earning-sub").text("No cash balances");
+        $("#total-cash-interest").html("$0.00/yr <small>CAD</small>");
+        $("#total-cash-interest-sub").text("$0.00/mo");
+      } else {
+        $("#interest-earning-balance").html(cashCurrs.map(function (c) {
+          return fmtMoney(cashTotalsByCurr[c].earningBalance, c) + " <small>" + c + "</small>";
+        }).join("<br>"));
+        $("#interest-earning-sub").text(cashCurrs.map(function (c) {
+          return "of " + fmtMoney(cashTotalsByCurr[c].totalCash, c) + " total cash";
+        }).join(" • "));
+
+        $("#total-cash-interest").html(cashCurrs.map(function (c) {
+          return fmtMoney(cashTotalsByCurr[c].annualInt, c) + "/yr <small>" + c + "</small>";
+        }).join("<br>"));
+        $("#total-cash-interest-sub").text(cashCurrs.map(function (c) {
+          var t = cashTotalsByCurr[c];
+          var avgYield = t.earningBalance > 0 ? (t.annualInt / t.earningBalance) * 100 : 0;
+          return fmtMoney(t.annualInt / 12, c) + "/mo (" + avgYield.toFixed(2) + "% avg)";
+        }).join(" • "));
+      }
+
       if (filteredCash.length === 0) {
         $("#cash-section").hide();
         return;
@@ -865,13 +920,6 @@
           : "interest-rates.json not found (using 0.00%)"
       );
 
-      var cashTotalsByCurr = {};
-      filteredCash.forEach(function (c) {
-        if (!cashTotalsByCurr[c.curr]) cashTotalsByCurr[c.curr] = { amount: 0, annualInt: 0 };
-        cashTotalsByCurr[c.curr].amount += c.amount;
-        cashTotalsByCurr[c.curr].annualInt += c.annualInt;
-      });
-
       var sortedCash = filteredCash.slice().sort(function (a, b) {
         return b.amount - a.amount;
       });
@@ -879,7 +927,7 @@
       var $cbody = $("#cash-body").empty();
 
       sortedCash.forEach(function (c) {
-        var currPool = (cashTotalsByCurr[c.curr] && cashTotalsByCurr[c.curr].amount) || 0;
+        var currPool = (cashTotalsByCurr[c.curr] && cashTotalsByCurr[c.curr].totalCash) || 0;
         var sharePct = currPool > 0 ? (c.amount / currPool) * 100 : 0;
         var currBadge = c.origCurr !== c.curr
           ? '<span class="pill pill-warn" title="Converted from ' + _.escape(c.origCurr) + ' @ ' + activeFx.toFixed(4) + '">' + _.escape(c.origCurr) + '→CAD</span>'
@@ -904,13 +952,13 @@
         $cbody.append($row);
       });
 
-      Object.keys(cashTotalsByCurr).forEach(function (curr) {
+      cashCurrs.forEach(function (curr) {
         var tot = cashTotalsByCurr[curr];
-        var avgRate = tot.amount > 0 ? (tot.annualInt / tot.amount) * 100 : 0;
+        var avgRate = tot.totalCash > 0 ? (tot.annualInt / tot.totalCash) * 100 : 0;
         var $totRow = $('<tr class="cash-total-row"></tr>');
         $totRow.html(
           '<td class="left" colspan="3">Total Cash (' + _.escape(curr) + ')</td>' +
-          '<td>' + fmtMoney(tot.amount, curr) + '</td>' +
+          '<td>' + fmtMoney(tot.totalCash, curr) + '</td>' +
           '<td>' + avgRate.toFixed(2) + '% avg</td>' +
           '<td style="color:var(--green);">' + fmtMoney(tot.annualInt, curr) + '/yr</td>' +
           '<td style="color:var(--green);">' + fmtMoney(tot.annualInt / 12, curr) + '/mo</td>' +
@@ -920,12 +968,58 @@
       });
     }
 
+    function renderT1135Card(rawSlices, rawCashList, activeFx) {
+      var usdSecuritiesNonReg = 0;
+      var usdCashNonReg = 0;
+      var usdRegisteredTotal = 0;
+
+      (rawSlices || []).forEach(function (s) {
+        if (s.origCurr !== "USD") return;
+        if (s.acctCategory === "reg") {
+          usdRegisteredTotal += s.mv;
+        } else {
+          usdSecuritiesNonReg += s.mv;
+        }
+      });
+
+      (rawCashList || []).forEach(function (c) {
+        if (c.origCurr !== "USD") return;
+        if (c.acctCategory === "reg") {
+          usdRegisteredTotal += c.amount;
+        } else {
+          usdCashNonReg += c.amount;
+        }
+      });
+
+      var usdNonRegTotal = usdSecuritiesNonReg + usdCashNonReg;
+      var cadEquivalent = usdNonRegTotal * activeFx;
+
+      var statusPill = '<span class="pill pill-div">Below $100k CAD</span>';
+      if (cadEquivalent >= 100000) {
+        statusPill = '<span class="pill pill-alert">≥ $100k CAD (Check Cost)</span>';
+      } else if (cadEquivalent >= 85000) {
+        statusPill = '<span class="pill pill-warn">Near $100k CAD</span>';
+      }
+
+      $("#usd-assets-t1135").html(
+        fmtMoney(cadEquivalent, "CAD") + ' <small>CAD</small>'
+      );
+      $("#usd-assets-t1135-sub").html(
+        fmtMoney(usdNonRegTotal, "USD") + " USD (excl. reg) " + statusPill
+      );
+    }
+
     function render() {
       var convertToCad = $("#convert-cad-chk").is(":checked");
       var parsedFx = parseFloat($("#fx-rate-input").val());
       var activeFx = parsedFx && parsedFx > 0 ? parsedFx : usdToCadRate;
 
-      var allSlices = normalizeSlices(rawPositions, rawInstitutions).map(function (s) {
+      var rawSlices = normalizeSlices(rawPositions, rawInstitutions);
+      var rawCashList = extractCashSlices(rawInstitutions, rawPositions);
+
+      renderT1135Card(rawSlices, rawCashList, activeFx);
+
+      var allSlices = rawSlices.map(function (s) {
         if (convertToCad && s.origCurr === "USD") {
           return _.extend({}, s, {
             curr: "CAD",
@@ -1100,8 +1194,7 @@
       var anyExpanded = currentGroupKeys.some(function (k) { return !!expandedGroups[k]; });
       $("#toggle-all-btn").text(anyExpanded ? "Collapse All" : "Expand All");
 
-      var rawCashList = extractCashSlices(rawInstitutions, rawPositions);
-      renderCashSection(rawCashList, convertToCad, activeFx, selType, selInst, selCurr, query);
+      renderCashSectionAndCards(rawCashList, convertToCad, activeFx, selType, selInst, selCurr, query);
     }
 
     var addon, addonOptions;
