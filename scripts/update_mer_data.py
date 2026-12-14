@@ -6,10 +6,14 @@ import yfinance as yf
 
 DATA_PATH = Path("mer-data.json")
 
-# Skip non-Yahoo broker/FundSERV codes and TD e-Series
 PROTECTED_PREFIXES = ("TDB", "05089", "28749")
 
-# Fallback proxy tickers for Canadian ETFs where Yahoo lacks top_holdings
+# Map TSX dot-suffix tickers to Yahoo Finance's hyphenated TSX format
+YAHOO_TICKER_MAP = {
+    "ZUAG.F": "ZUAG-F.TO",
+}
+
+# Fallback proxy tickers when Yahoo has no top_holdings for a Canadian ticker
 HOLDINGS_PROXY_MAP = {
     "VEQT.TO": "VT",
     "XEQT.TO": "VT",
@@ -26,39 +30,96 @@ HOLDINGS_PROXY_MAP = {
     "ZUAG.F": "AGG",
 }
 
+# Expand wrapper ETFs found inside fund-of-funds (VEQT, XEQT, VGRO, XGRO, VDU, VEE, XSP, XHC)
+WRAPPER_EXPAND_MAP = {
+    "VUN": "VTI",
+    "VUN.TO": "VTI",
+    "VCN": "EWC",
+    "VCN.TO": "EWC",
+    "VIU": "VEA",
+    "VIU.TO": "VEA",
+    "VEA": "VEA",
+    "VWO": "VWO",
+    "XTOT.TO": "ITOT",
+    "ITOT": "ITOT",
+    "XIC.TO": "EWC",
+    "XEF.TO": "IEFA",
+    "IEFA": "IEFA",
+    "XEC.TO": "IEMG",
+    "IVV": "IVV",
+    "IXJ": "IXJ",
+    "TPU": "ITOT",
+    "TPU.TO": "ITOT",
+    "CAUS": "VTI",
+    "CACE": "EWC",
+    "CADE": "VEA",
+}
+
 
 def is_protected(ticker: str) -> bool:
     up = ticker.upper()
     return up.startswith(PROTECTED_PREFIXES) or up[0].isdigit()
 
 
-def parse_top_holdings(ticker_obj: yf.Ticker) -> list[dict]:
+def fetch_raw_holdings(symbol: str, limit: int = 15) -> list[dict]:
     try:
-        df = ticker_obj.funds_data.top_holdings
+        df = yf.Ticker(symbol).funds_data.top_holdings
         if df is None or df.empty:
             return []
-        holdings = []
-        for sym, row in df.head(10).iterrows():
+        out = []
+        for sym, row in df.head(limit).iterrows():
             name = str(row.get("Name", "")).strip()
             pct = float(row.get("Holding Percent", 0) or 0)
             if name and pct > 0:
-                holdings.append({
+                out.append({
                     "symbol": str(sym).strip() or name,
                     "name": name,
                     "weight": round(pct * 100, 2),
                 })
-        return holdings
+        return out
     except Exception:
         return []
+
+
+def expand_wrapper_holdings(holdings: list[dict], cache: dict) -> list[dict]:
+    if not any(h["symbol"].upper() in WRAPPER_EXPAND_MAP for h in holdings):
+        return holdings[:10]
+
+    combined: dict[str, dict] = {}
+    for h in holdings:
+        up_sym = h["symbol"].upper()
+        proxy = WRAPPER_EXPAND_MAP.get(up_sym)
+        if proxy:
+            if proxy not in cache:
+                cache[proxy] = fetch_raw_holdings(proxy, limit=15)
+                time.sleep(0.25)
+            sub = cache[proxy]
+            if sub:
+                for s in sub:
+                    key = s["symbol"].upper()
+                    eff = (h["weight"] / 100.0) * s["weight"]
+                    entry = combined.setdefault(key, {"symbol": s["symbol"], "name": s["name"], "weight": 0.0})
+                    entry["weight"] += eff
+                continue
+
+        key = up_sym
+        entry = combined.setdefault(key, {"symbol": h["symbol"], "name": h["name"], "weight": 0.0})
+        entry["weight"] += h["weight"]
+
+    ranked = sorted(combined.values(), key=lambda x: x["weight"], reverse=True)[:10]
+    for item in ranked:
+        item["weight"] = round(item["weight"], 2)
+    return ranked
 
 
 def parse_yield(ticker_obj: yf.Ticker) -> float | None:
     try:
         info = ticker_obj.info or {}
-        raw_yield = info.get("trailingAnnualDividendYield") or info.get("yield")
-        if isinstance(raw_yield, (int, float)) and 0 <= raw_yield < 0.5:
-            return round(float(raw_yield) * 100, 2)
-        return None
+        for field in ("trailingAnnualDividendYield", "dividendYield", "yield"):
+            val = info.get(field)
+            if isinstance(val, (int, float)) and 0 < val < 0.5:
+                return round(float(val) * 100, 2)
+        return 0.0
     except Exception:
         return None
 
@@ -68,23 +129,26 @@ def main() -> None:
     mer_map: dict = data.get("merMap", {})
     fund_details: dict = data.setdefault("fundDetails", {})
     today = date.today().isoformat()
+    wrapper_cache: dict[str, list[dict]] = {}
 
     for ticker in list(mer_map.keys()):
         if is_protected(ticker):
             print(f"[SKIP] Protected manual ticker: {ticker}")
             continue
 
+        yahoo_sym = YAHOO_TICKER_MAP.get(ticker, ticker)
         try:
-            t = yf.Ticker(ticker)
+            t = yf.Ticker(yahoo_sym)
             yield_pct = parse_yield(t)
-            top_holdings = parse_top_holdings(t)
+            raw_holdings = fetch_raw_holdings(yahoo_sym, limit=15)
 
-            # Fallback to US equivalent ETF if Yahoo has no holdings for the .TO ticker
-            if not top_holdings and ticker in HOLDINGS_PROXY_MAP:
+            if not raw_holdings and ticker in HOLDINGS_PROXY_MAP:
                 proxy_sym = HOLDINGS_PROXY_MAP[ticker]
-                top_holdings = parse_top_holdings(yf.Ticker(proxy_sym))
-                if top_holdings:
-                    print(f"[PROXY] {ticker} -> {proxy_sym} ({len(top_holdings)} holdings)")
+                raw_holdings = fetch_raw_holdings(proxy_sym, limit=15)
+                if raw_holdings:
+                    print(f"[PROXY] {ticker} -> {proxy_sym}")
+
+            top_holdings = expand_wrapper_holdings(raw_holdings, wrapper_cache) if raw_holdings else []
 
             prev = fund_details.get(ticker, {})
             fund_details[ticker] = {
