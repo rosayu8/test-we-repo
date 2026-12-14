@@ -186,55 +186,32 @@
   </table>
 
   <script type="text/javascript">
-    var MER_MAP = {
-      "CAGE.TO": 0.35, "CASH.TO": 0.11, "CBIL.TO": 0.11, "EDGE.TO": 0.45,
-      "HSAV.TO": 0.20, "TGRO.TO": 0.17, "VDU.TO":  0.21, "VEE.TO":  0.24,
-      "VEQT.TO": 0.20, "VGRO.TO": 0.20, "VVL.TO":  0.38, "XEF.TO":  0.22,
-      "XEQT.TO": 0.19, "XEU.TO":  0.28, "XGRO.TO": 0.19, "XHC.TO":  0.63,
-      "XQQ.TO":  0.39, "XRE.TO":  0.61, "XSP.TO":  0.09, "XST.TO":  0.61,
-      "ZCH.TO":  0.71, "ZCN.TO":  0.06, "ZEB.TO":  0.28, "ZUAG.F":  0.09,
-      "05089L":  0.35, "28749S":  0.11,
-      "TDB900":  0.22, "TDB902":  0.28, "TDB909":  0.39, "TDB911":  0.39,
-      "AVDV":    0.36, "BOXX":    0.19, "EMXC":    0.25, "EWG":     0.50,
-      "EWL":     0.50, "EWS":     0.50, "EWU":     0.50, "EWY":     0.59,
-      "FLIN":    0.19, "ICF":     0.32, "IJH":     0.05, "IJR":     0.06,
-      "IXC":     0.44, "REET":    0.14, "SCZ":     0.40, "SGOV":    0.09,
-      "SPEM":    0.07, "SPTM":    0.03, "SPYG":    0.04, "SPYV":    0.04,
-      "VFH":     0.10, "VOO":     0.03, "VT":      0.07
-    };
-
-    var SECURITY_ID_MER = {
-      "59545931bcedf20007272f7b": 0.46
-    };
-
-    var NAME_MER_RULES = [
-      { match: "BLK LP INDEX 2040", mer: 0.46 },
-      { match: "BLK LP INDEX 2050", mer: 0.46 },
-      { match: "AVANTIS CIBC",      mer: 0.35 },
-      { match: "HIGH INT SVGS",     mer: 0.11 }
-    ];
-
-    var INDIVIDUAL_STOCKS = new Set([
-      "ACN", "ADBE", "ASML", "BABA", "BYDDY", "CCO.TO", "CNR.TO", "CP.TO",
-      "CSU.TO", "DOL.TO", "EADSY", "ENB.TO", "GOOGL", "LMN.V", "META",
-      "MSFT", "NVDA", "PNG.V", "RDDT", "RTX", "SU.TO", "TD.TO", "TM",
-      "TSM", "UNH", "V"
-    ]);
-
+    var SECURITY_ID_MER = {};
+    var NAME_MER_RULES = [];
     var NORMALIZED_MER = {};
-    Object.keys(MER_MAP).forEach(function (ticker) {
-      var clean = ticker.toUpperCase().trim();
-      NORMALIZED_MER[clean] = MER_MAP[ticker];
-      var base = clean.split(".")[0];
-      if (!(base in NORMALIZED_MER)) NORMALIZED_MER[base] = MER_MAP[ticker];
-    });
-
     var NORMALIZED_STOCKS = new Set();
-    INDIVIDUAL_STOCKS.forEach(function (s) {
-      var clean = s.toUpperCase().trim();
-      NORMALIZED_STOCKS.add(clean);
-      NORMALIZED_STOCKS.add(clean.split(".")[0]);
-    });
+
+    function applyMerConfig(cfg) {
+      var data = cfg || {};
+      SECURITY_ID_MER = data.securityIdMer || {};
+      NAME_MER_RULES = data.nameMerRules || [];
+
+      NORMALIZED_MER = {};
+      var merMap = data.merMap || {};
+      Object.keys(merMap).forEach(function (ticker) {
+        var clean = ticker.toUpperCase().trim();
+        NORMALIZED_MER[clean] = merMap[ticker];
+        var base = clean.split(".")[0];
+        if (!(base in NORMALIZED_MER)) NORMALIZED_MER[base] = merMap[ticker];
+      });
+
+      NORMALIZED_STOCKS = new Set();
+      (data.individualStocks || []).forEach(function (s) {
+        var clean = String(s).toUpperCase().trim();
+        NORMALIZED_STOCKS.add(clean);
+        NORMALIZED_STOCKS.add(clean.split(".")[0]);
+      });
+    }
 
     function cleanStr(val) {
       return String(val || "").replace(/\s+/g, " ").toUpperCase().trim();
@@ -563,22 +540,24 @@
 
       function loadAndCalculate() {
         $("#refresh-btn").attr("disabled", "disabled");
-        $("#status").text("Fetching positions and institutions...");
+        $("#status").text("Fetching MER config and positions...");
 
         var query = getQueryFromOptions(addonOptions);
         Promise.all([
+          $.getJSON("./mer-data.json?t=" + Date.now()),
           addon.api.getPositions(query),
           addon.api.getInstitutions(query)
         ])
           .then(function (results) {
-            rawPositions = results[0] || [];
-            rawInstitutions = results[1] || [];
+            applyMerConfig(results[0]);
+            rawPositions = results[1] || [];
+            rawInstitutions = results[2] || [];
             populateFilterDropdowns(normalizeSlices(rawPositions, rawInstitutions));
             render();
             $("#status").text("Updated " + new Date().toLocaleTimeString());
           })
           .catch(function (err) {
-            $("#status").text("Error: " + (err.message || err));
+            $("#status").text("Error: " + (err.statusText || err.message || err));
           })
           .finally(function () {
             $("#refresh-btn").removeAttr("disabled");
