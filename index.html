@@ -18,6 +18,8 @@
       --primary-hover: #1557b0;
       --green: #15803d;
       --green-bg: #dcfce7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
     }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -76,7 +78,8 @@
     .card-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
     .card-div .card-value { color: var(--green); }
     .card-cash { border-left: 3px solid #0284c7; }
-    .card-t1135 { border-left: 3px solid #7c3aed; }
+    .card-loan { border-left: 3px solid var(--red); }
+    .card-loan .card-value { color: var(--red); }
 
     .filter-bar {
       display: flex;
@@ -94,17 +97,23 @@
     .fx-box { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text); }
     .fx-box input[type="number"] { width: 74px; padding: 4px 7px; font-size: 12px; text-align: right; }
 
-    .top-panel {
+    .collapsible-panel {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 8px;
+      margin-top: 16px;
       margin-bottom: 12px;
       overflow: hidden;
     }
-    .top-panel-header {
+    .top-panel {
+      margin-top: 0;
+    }
+    .panel-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
       padding: 9px 12px;
       cursor: pointer;
       user-select: none;
@@ -112,7 +121,11 @@
       font-weight: 600;
       background: #f1f5f9;
     }
-    .top-panel-header:hover { background: #e2e8f0; }
+    .panel-header:hover { background: #e2e8f0; }
+    .panel-header-loan { background: #fef2f2; border-bottom: 1px solid #fecaca; }
+    .panel-header-loan:hover { background: #fee2e2; }
+    .panel-meta { font-size: 12px; font-weight: 500; color: var(--muted); display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
     .top-panel-body {
       padding: 12px;
       display: grid;
@@ -138,7 +151,7 @@
     .top-mini-table tr:last-child td { border-bottom: none; }
     .top-sources { font-size: 10px; color: var(--muted); }
 
-    table.main-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.main-table { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; }
     table.main-table th, table.main-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: right; vertical-align: middle; }
     table.main-table th.left, table.main-table td.left { text-align: left; }
     table.main-table th {
@@ -164,6 +177,7 @@
     tr.child-row.has-holdings { cursor: pointer; }
     tr.child-row.has-holdings:hover { background: #f8fafc; }
     .chevron { display: inline-block; width: 15px; font-size: 11px; color: var(--primary); }
+    .chevron-red { color: var(--red); }
 
     tr.holdings-drawer td {
       background: #f8fafc;
@@ -202,7 +216,7 @@
     .pill-corp { background: #fae8ff; color: #86198f; }
     .pill-reg  { background: #dcfce7; color: #15803d; }
     .pill-warn { background: #fef3c7; color: #92400e; }
-    .pill-alert { background: #fee2e2; color: #b91c1c; }
+    .pill-alert { background: var(--red-bg); color: var(--red); }
     .pill-stock { background: #f8fafc; color: #94a3b8; font-weight: 500; }
     .pill-div { background: var(--green-bg); color: var(--green); }
     .pill-hld { background: #e0e7ff; color: #3730a3; font-size: 10px; }
@@ -210,24 +224,11 @@
     .bar-wrap { display: inline-flex; align-items: center; gap: 6px; justify-content: flex-end; }
     .bar-track { width: 48px; height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden; }
     .bar-fill { height: 100%; background: var(--primary); border-radius: 3px; }
+    .bar-fill-red { height: 100%; background: var(--red); border-radius: 3px; }
     .share-txt { font-size: 11px; color: var(--muted); min-width: 36px; text-align: right; }
 
-    .section-header-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 22px 0 10px;
-      padding: 9px 12px;
-      background: #f1f5f9;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-    }
-    .section-title { font-size: 14px; font-weight: 700; color: #1e293b; }
-    .section-meta { font-size: 12px; color: var(--muted); }
     tr.cash-total-row { background: #f8fafc; font-weight: 700; }
-    tr.cash-total-row td { border-top: 2px solid #cbd5e1; }
+    tr.cash-total-row td { border-top: 2px solid #cbd5e1; border-bottom: none; }
   </style>
 </head>
 <body>
@@ -272,15 +273,20 @@
       <div class="card-value" id="total-cash-interest">—</div>
       <div class="card-sub" id="total-cash-interest-sub"></div>
     </div>
-    <div class="card card-t1135" title="Non-registered & corporate USD holdings market value vs. CRA T1135 $100,000 CAD foreign property threshold (note: CRA threshold is based on cost amount / ACB)">
-      <div class="card-label">USD Assets (T1135 Check)</div>
-      <div class="card-value" id="usd-assets-t1135">—</div>
-      <div class="card-sub" id="usd-assets-t1135-sub"></div>
+    <div class="card card-loan" id="loan-balance-card" style="display:none;">
+      <div class="card-label">Margin Loan Balance</div>
+      <div class="card-value" id="total-loan-balance">—</div>
+      <div class="card-sub" id="total-loan-balance-sub"></div>
+    </div>
+    <div class="card card-loan" id="loan-interest-card" style="display:none;">
+      <div class="card-label">Projected Loan Cost (12M)</div>
+      <div class="card-value" id="total-loan-interest">—</div>
+      <div class="card-sub" id="total-loan-interest-sub"></div>
     </div>
   </div>
 
   <div class="filter-bar">
-    <input type="search" id="search-input" placeholder="Search ticker, fund, or cash account..." />
+    <input type="search" id="search-input" placeholder="Search ticker, fund, cash, or margin account..." />
     <select id="type-filter"><option value="">All Account Types</option></select>
     <select id="inst-filter"><option value="">All Institutions</option></select>
     <select id="curr-filter"><option value="">All Currencies</option></select>
@@ -298,10 +304,10 @@
     </label>
   </div>
 
-  <div class="top-panel" id="top-panel" style="display:none;">
-    <div class="top-panel-header" id="top-panel-toggle">
+  <div class="collapsible-panel top-panel" id="top-panel" style="display:none;">
+    <div class="panel-header" id="top-panel-toggle">
       <span><span class="chevron" id="top-panel-chev">▶</span>Top 10 Underlying Holdings Across Filtered Portfolio</span>
-      <span class="share-txt" id="top-panel-meta"></span>
+      <span class="panel-meta" id="top-panel-meta"></span>
     </div>
     <div class="top-panel-body" id="top-panel-body" style="display:none;"></div>
   </div>
@@ -322,26 +328,58 @@
     <tbody id="holdings-body"></tbody>
   </table>
 
-  <div id="cash-section" style="display:none;">
-    <div class="section-header-bar">
-      <div class="section-title">Cash Balances (Brokerage Cash &amp; Cash Accounts)</div>
-      <div class="section-meta" id="cash-config-status">Rates loaded from interest-rates.json</div>
+  <div class="collapsible-panel" id="cash-section" style="display:none;">
+    <div class="panel-header" id="cash-panel-toggle">
+      <span>
+        <span class="chevron" id="cash-panel-chev">▶</span>Cash Balances (Brokerage Cash &amp; Cash Accounts)
+        <span class="pill" id="cash-count-pill">0</span>
+      </span>
+      <span class="panel-meta" id="cash-summary-meta"></span>
     </div>
-    <table class="main-table">
-      <thead>
-        <tr>
-          <th class="left">Account / Cash Type</th>
-          <th class="left">Institution</th>
-          <th class="left">Account Type</th>
-          <th>Cash Balance</th>
-          <th>Interest Rate</th>
-          <th>Annual Interest</th>
-          <th>Monthly Interest</th>
-          <th>Cash Share</th>
-        </tr>
-      </thead>
-      <tbody id="cash-body"></tbody>
-    </table>
+    <div id="cash-panel-body" style="display:none;">
+      <table class="main-table">
+        <thead>
+          <tr>
+            <th class="left">Account / Cash Type</th>
+            <th class="left">Institution</th>
+            <th class="left">Account Type</th>
+            <th>Cash Balance</th>
+            <th>Interest Rate</th>
+            <th>Annual Interest</th>
+            <th>Monthly Interest</th>
+            <th>Cash Share</th>
+          </tr>
+        </thead>
+        <tbody id="cash-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="collapsible-panel" id="loan-section" style="display:none;">
+    <div class="panel-header panel-header-loan" id="loan-panel-toggle">
+      <span>
+        <span class="chevron chevron-red" id="loan-panel-chev">▶</span>Margin Loans (Negative Cash Balances)
+        <span class="pill pill-alert" id="loan-count-pill">0</span>
+      </span>
+      <span class="panel-meta" id="loan-summary-meta"></span>
+    </div>
+    <div id="loan-panel-body" style="display:none;">
+      <table class="main-table">
+        <thead>
+          <tr>
+            <th class="left">Margin Account</th>
+            <th class="left">Institution</th>
+            <th class="left">Account Type</th>
+            <th>Loan Balance</th>
+            <th>Loan Rate</th>
+            <th>Annual Interest Cost</th>
+            <th>Monthly Interest Cost</th>
+            <th>Loan Share</th>
+          </tr>
+        </thead>
+        <tbody id="loan-body"></tbody>
+      </table>
+    </div>
   </div>
 
   <script type="text/javascript">
@@ -353,7 +391,10 @@
     var INTEREST_CONFIG = {
       defaultRate: 0,
       accountRates: {},
-      rules: []
+      rules: [],
+      defaultLoanRate: 0,
+      accountLoanRates: {},
+      loanRules: []
     };
     var interestConfigLoaded = false;
 
@@ -365,28 +406,47 @@
       INTEREST_CONFIG = {
         defaultRate: typeof data.defaultRate === "number" ? data.defaultRate : 0,
         accountRates: data.accountRates || {},
-        rules: Array.isArray(data.rules) ? data.rules : []
+        rules: Array.isArray(data.rules) ? data.rules : [],
+        defaultLoanRate: typeof data.defaultLoanRate === "number" ? data.defaultLoanRate : 0,
+        accountLoanRates: data.accountLoanRates || {},
+        loanRules: Array.isArray(data.loanRules) ? data.loanRules : []
       };
     }
 
-    function lookupCashInterestRate(cashItem) {
-      var accountRates = INTEREST_CONFIG.accountRates || {};
-      if (cashItem.key && (cashItem.key in accountRates)) {
-        return { rate: Number(accountRates[cashItem.key] || 0), source: "Account" };
+    function matchRateFromConfig(item, acctOverrides, rulesList, fallbackRate) {
+      if (item.key && (item.key in acctOverrides)) {
+        return { rate: Number(acctOverrides[item.key] || 0), source: "Account" };
       }
 
-      var rules = INTEREST_CONFIG.rules || [];
-      for (var i = 0; i < rules.length; i++) {
-        var r = rules[i];
+      for (var i = 0; i < rulesList.length; i++) {
+        var r = rulesList[i];
         if (!r || typeof r.rate !== "number") continue;
-        if (r.institution && cleanStr(cashItem.instName).indexOf(cleanStr(r.institution)) === -1) continue;
-        if (r.accountType && cleanStr(cashItem.acctType) !== cleanStr(r.accountType)) continue;
-        if (r.accountName && cleanStr(cashItem.accountName).indexOf(cleanStr(r.accountName)) === -1) continue;
-        if (r.currency && cleanStr(cashItem.origCurr) !== cleanStr(r.currency)) continue;
+        if (r.institution && cleanStr(item.instName).indexOf(cleanStr(r.institution)) === -1) continue;
+        if (r.accountType && cleanStr(item.acctType) !== cleanStr(r.accountType)) continue;
+        if (r.accountName && cleanStr(item.accountName).indexOf(cleanStr(r.accountName)) === -1) continue;
+        if (r.currency && cleanStr(item.origCurr) !== cleanStr(r.currency)) continue;
         return { rate: Number(r.rate), source: "Rule" };
       }
 
-      return { rate: Number(INTEREST_CONFIG.defaultRate || 0), source: "Default" };
+      return { rate: Number(fallbackRate || 0), source: "Default" };
+    }
+
+    function lookupCashInterestRate(cashItem) {
+      return matchRateFromConfig(
+        cashItem,
+        INTEREST_CONFIG.accountRates || {},
+        INTEREST_CONFIG.rules || [],
+        INTEREST_CONFIG.defaultRate
+      );
+    }
+
+    function lookupMarginLoanRate(loanItem) {
+      return matchRateFromConfig(
+        loanItem,
+        INTEREST_CONFIG.accountLoanRates || {},
+        INTEREST_CONFIG.loanRules || [],
+        INTEREST_CONFIG.defaultLoanRate
+      );
     }
 
     function fetchUsdCadRate() {
@@ -575,6 +635,8 @@
     var expandedGroups = {};
     var expandedRows = {};
     var topPanelExpanded = false;
+    var cashPanelExpanded = false;
+    var loanPanelExpanded = false;
     var currentGroupKeys = [];
 
     function normalizeSlices(positions, institutions) {
@@ -674,7 +736,7 @@
             cashRows.push({
               key: acctKey,
               accountName: invName,
-              sourceKind: isBankCashAcct ? "Cash Account" : sourceKind,
+              sourceKind: cashVal < 0 ? "Margin Loan" : (isBankCashAcct ? "Cash Account" : sourceKind),
               instName: instName,
               acctType: classified.type,
               acctCategory: classified.category,
@@ -710,7 +772,7 @@
           cashRows.push({
             key: invId || (instId + "::pos::" + curr),
             accountName: metaName,
-            sourceKind: "Cash Position",
+            sourceKind: mv < 0 ? "Margin Loan" : "Cash Position",
             instName: instName,
             acctType: classified.type,
             acctCategory: classified.category,
@@ -847,8 +909,12 @@
       $("#top-panel-body").html(boxesHtml.join("")).toggle(topPanelExpanded);
     }
 
-    function renderCashSectionAndCards(rawCashList, convertToCad, activeFx, selType, selInst, selCurr, query) {
-      var convertedCash = rawCashList.map(function (c) {
+    function renderCashAndLoanSections(rawCashList, convertToCad, activeFx, selType, selInst, selCurr, query) {
+      var positiveRaw = rawCashList.filter(function (c) { return c.amount > 0; });
+      var negativeRaw = rawCashList.filter(function (c) { return c.amount < 0; });
+
+      // 1. Positive Cash Balances
+      var convertedCash = positiveRaw.map(function (c) {
         var rateInfo = lookupCashInterestRate(c);
         var isUsdConverted = convertToCad && c.origCurr === "USD";
         var dispCurr = isUsdConverted ? "CAD" : c.origCurr;
@@ -887,7 +953,7 @@
       var cashCurrs = Object.keys(cashTotalsByCurr);
       if (cashCurrs.length === 0) {
         $("#interest-earning-balance").html("$0.00 <small>CAD</small>");
-        $("#interest-earning-sub").text("No cash balances");
+        $("#interest-earning-sub").text("No positive cash balances");
         $("#total-cash-interest").html("$0.00/yr <small>CAD</small>");
         $("#total-cash-interest-sub").text("$0.00/mo");
       } else {
@@ -910,103 +976,182 @@
 
       if (filteredCash.length === 0) {
         $("#cash-section").hide();
-        return;
+      } else {
+        $("#cash-section").show();
+        $("#cash-count-pill").text(filteredCash.length);
+        $("#cash-panel-chev").text(cashPanelExpanded ? "▼" : "▶");
+        $("#cash-panel-body").toggle(cashPanelExpanded);
+
+        var cashHeaderSummary = cashCurrs.map(function (c) {
+          var tot = cashTotalsByCurr[c];
+          return "Total: " + fmtMoney(tot.totalCash, c) + " • +" + fmtMoney(tot.annualInt, c) + "/yr";
+        }).join(" | ");
+        $("#cash-summary-meta").text(cashHeaderSummary);
+
+        var sortedCash = filteredCash.slice().sort(function (a, b) {
+          return b.amount - a.amount;
+        });
+
+        var $cbody = $("#cash-body").empty();
+
+        sortedCash.forEach(function (c) {
+          var currPool = (cashTotalsByCurr[c.curr] && cashTotalsByCurr[c.curr].totalCash) || 0;
+          var sharePct = currPool > 0 ? (c.amount / currPool) * 100 : 0;
+          var currBadge = c.origCurr !== c.curr
+            ? '<span class="pill pill-warn" title="Converted from ' + _.escape(c.origCurr) + ' @ ' + activeFx.toFixed(4) + '">' + _.escape(c.origCurr) + '→CAD</span>'
+            : '<span class="pill">' + _.escape(c.curr) + '</span>';
+
+          var rateBadge = c.rate > 0
+            ? '<span class="pill pill-div">' + c.rate.toFixed(2) + '%</span>'
+            : '<span class="pill pill-stock">0.00%</span>';
+
+          var $row = $("<tr></tr>");
+          $row.html(
+            '<td class="left"><div class="sec-sym">' + _.escape(c.accountName) + ' <span class="pill">' + _.escape(c.sourceKind) + '</span></div>' +
+            '<div class="sec-name" title="Key for interest-rates.json accountRates">' + _.escape(c.key) + '</div></td>' +
+            '<td class="left">' + _.escape(c.instName) + ' ' + currBadge + '</td>' +
+            '<td class="left">' + acctTypePillHtml(c.acctType, c.acctCategory) + '</td>' +
+            '<td><strong>' + fmtMoney(c.amount, c.curr) + '</strong></td>' +
+            '<td>' + rateBadge + ' <span class="share-txt">(' + _.escape(c.rateSource) + ')</span></td>' +
+            '<td style="color:var(--green);"><strong>' + fmtMoney(c.annualInt, c.curr) + '</strong></td>' +
+            '<td style="color:var(--green);">' + fmtMoney(c.monthlyInt, c.curr) + '</td>' +
+            '<td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:' + Math.min(100, Math.max(0, sharePct)).toFixed(1) + '%"></div></div><span class="share-txt">' + sharePct.toFixed(1) + '%</span></div></td>'
+          );
+          $cbody.append($row);
+        });
+
+        cashCurrs.forEach(function (curr) {
+          var tot = cashTotalsByCurr[curr];
+          var avgRate = tot.totalCash > 0 ? (tot.annualInt / tot.totalCash) * 100 : 0;
+          var $totRow = $('<tr class="cash-total-row"></tr>');
+          $totRow.html(
+            '<td class="left" colspan="3">Total Cash (' + _.escape(curr) + ')</td>' +
+            '<td>' + fmtMoney(tot.totalCash, curr) + '</td>' +
+            '<td>' + avgRate.toFixed(2) + '% avg</td>' +
+            '<td style="color:var(--green);">' + fmtMoney(tot.annualInt, curr) + '/yr</td>' +
+            '<td style="color:var(--green);">' + fmtMoney(tot.annualInt / 12, curr) + '/mo</td>' +
+            '<td>100.0%</td>'
+          );
+          $cbody.append($totRow);
+        });
       }
 
-      $("#cash-section").show();
-      $("#cash-config-status").text(
-        interestConfigLoaded
-          ? "interest-rates.json • Default: " + Number(INTEREST_CONFIG.defaultRate || 0).toFixed(2) + "%"
-          : "interest-rates.json not found (using 0.00%)"
-      );
-
-      var sortedCash = filteredCash.slice().sort(function (a, b) {
-        return b.amount - a.amount;
+      // 2. Negative Cash Balances -> Margin Loans
+      var convertedLoans = negativeRaw.map(function (c) {
+        var principal = Math.abs(c.amount);
+        var rateInfo = lookupMarginLoanRate(c);
+        var isUsdConverted = convertToCad && c.origCurr === "USD";
+        var dispCurr = isUsdConverted ? "CAD" : c.origCurr;
+        var dispPrincipal = isUsdConverted ? principal * activeFx : principal;
+        var annualCost = dispPrincipal * (rateInfo.rate / 100);
+        return _.extend({}, c, {
+          curr: dispCurr,
+          principal: dispPrincipal,
+          rate: rateInfo.rate,
+          rateSource: rateInfo.source,
+          annualCost: annualCost,
+          monthlyCost: annualCost / 12
+        });
       });
 
-      var $cbody = $("#cash-body").empty();
-
-      sortedCash.forEach(function (c) {
-        var currPool = (cashTotalsByCurr[c.curr] && cashTotalsByCurr[c.curr].totalCash) || 0;
-        var sharePct = currPool > 0 ? (c.amount / currPool) * 100 : 0;
-        var currBadge = c.origCurr !== c.curr
-          ? '<span class="pill pill-warn" title="Converted from ' + _.escape(c.origCurr) + ' @ ' + activeFx.toFixed(4) + '">' + _.escape(c.origCurr) + '→CAD</span>'
-          : '<span class="pill">' + _.escape(c.curr) + '</span>';
-
-        var rateBadge = c.rate > 0
-          ? '<span class="pill pill-div">' + c.rate.toFixed(2) + '%</span>'
-          : '<span class="pill pill-stock">0.00%</span>';
-
-        var $row = $("<tr></tr>");
-        $row.html(
-          '<td class="left"><div class="sec-sym">' + _.escape(c.accountName) + ' <span class="pill">' + _.escape(c.sourceKind) + '</span></div>' +
-          '<div class="sec-name" title="Key for interest-rates.json accountRates">' + _.escape(c.key) + '</div></td>' +
-          '<td class="left">' + _.escape(c.instName) + ' ' + currBadge + '</td>' +
-          '<td class="left">' + acctTypePillHtml(c.acctType, c.acctCategory) + '</td>' +
-          '<td><strong>' + fmtMoney(c.amount, c.curr) + '</strong></td>' +
-          '<td>' + rateBadge + ' <span class="share-txt">(' + _.escape(c.rateSource) + ')</span></td>' +
-          '<td style="color:var(--green);"><strong>' + fmtMoney(c.annualInt, c.curr) + '</strong></td>' +
-          '<td style="color:var(--green);">' + fmtMoney(c.monthlyInt, c.curr) + '</td>' +
-          '<td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:' + Math.min(100, Math.max(0, sharePct)).toFixed(1) + '%"></div></div><span class="share-txt">' + sharePct.toFixed(1) + '%</span></div></td>'
-        );
-        $cbody.append($row);
+      var filteredLoans = convertedLoans.filter(function (c) {
+        if (selType && c.acctType !== selType) return false;
+        if (selInst && c.instName !== selInst) return false;
+        if (selCurr && c.origCurr !== selCurr) return false;
+        if (query && cleanStr(c.accountName + " " + c.instName + " " + c.acctType + " margin loan " + c.key).indexOf(query) === -1) return false;
+        return true;
       });
 
-      cashCurrs.forEach(function (curr) {
-        var tot = cashTotalsByCurr[curr];
-        var avgRate = tot.totalCash > 0 ? (tot.annualInt / tot.totalCash) * 100 : 0;
-        var $totRow = $('<tr class="cash-total-row"></tr>');
-        $totRow.html(
-          '<td class="left" colspan="3">Total Cash (' + _.escape(curr) + ')</td>' +
-          '<td>' + fmtMoney(tot.totalCash, curr) + '</td>' +
-          '<td>' + avgRate.toFixed(2) + '% avg</td>' +
-          '<td style="color:var(--green);">' + fmtMoney(tot.annualInt, curr) + '/yr</td>' +
-          '<td style="color:var(--green);">' + fmtMoney(tot.annualInt / 12, curr) + '/mo</td>' +
-          '<td>100.0%</td>'
-        );
-        $cbody.append($totRow);
-      });
-    }
-
-    function renderT1135Card(rawSlices, rawCashList, activeFx) {
-      var usdSecuritiesNonReg = 0;
-      var usdCashNonReg = 0;
-      var usdRegisteredTotal = 0;
-
-      (rawSlices || []).forEach(function (s) {
-        if (s.origCurr !== "USD") return;
-        if (s.acctCategory === "reg") {
-          usdRegisteredTotal += s.mv;
-        } else {
-          usdSecuritiesNonReg += s.mv;
+      var loanTotalsByCurr = {};
+      filteredLoans.forEach(function (l) {
+        if (!loanTotalsByCurr[l.curr]) {
+          loanTotalsByCurr[l.curr] = { totalLoan: 0, annualCost: 0 };
         }
+        loanTotalsByCurr[l.curr].totalLoan += l.principal;
+        loanTotalsByCurr[l.curr].annualCost += l.annualCost;
       });
 
-      (rawCashList || []).forEach(function (c) {
-        if (c.origCurr !== "USD") return;
-        if (c.acctCategory === "reg") {
-          usdRegisteredTotal += c.amount;
-        } else {
-          usdCashNonReg += c.amount;
-        }
-      });
+      var loanCurrs = Object.keys(loanTotalsByCurr);
+      if (loanCurrs.length === 0) {
+        $("#loan-balance-card").hide();
+        $("#loan-interest-card").hide();
+        $("#loan-section").hide();
+      } else {
+        $("#loan-balance-card").show();
+        $("#loan-interest-card").show();
 
-      var usdNonRegTotal = usdSecuritiesNonReg + usdCashNonReg;
-      var cadEquivalent = usdNonRegTotal * activeFx;
+        $("#total-loan-balance").html(loanCurrs.map(function (c) {
+          return fmtMoney(loanTotalsByCurr[c].totalLoan, c) + " <small>" + c + "</small>";
+        }).join("<br>"));
+        $("#total-loan-balance-sub").text(filteredLoans.length + (filteredLoans.length === 1 ? " margin balance" : " margin balances"));
 
-      var statusPill = '<span class="pill pill-div">Below $100k CAD</span>';
-      if (cadEquivalent >= 100000) {
-        statusPill = '<span class="pill pill-alert">≥ $100k CAD (Check Cost)</span>';
-      } else if (cadEquivalent >= 85000) {
-        statusPill = '<span class="pill pill-warn">Near $100k CAD</span>';
+        $("#total-loan-interest").html(loanCurrs.map(function (c) {
+          return fmtMoney(loanTotalsByCurr[c].annualCost, c) + "/yr <small>" + c + "</small>";
+        }).join("<br>"));
+        $("#total-loan-interest-sub").text(loanCurrs.map(function (c) {
+          var t = loanTotalsByCurr[c];
+          var avgRate = t.totalLoan > 0 ? (t.annualCost / t.totalLoan) * 100 : 0;
+          return fmtMoney(t.annualCost / 12, c) + "/mo (" + avgRate.toFixed(2) + "% avg)";
+        }).join(" • "));
+
+        $("#loan-section").show();
+        $("#loan-count-pill").text(filteredLoans.length);
+        $("#loan-panel-chev").text(loanPanelExpanded ? "▼" : "▶");
+        $("#loan-panel-body").toggle(loanPanelExpanded);
+
+        var loanHeaderSummary = loanCurrs.map(function (c) {
+          var tot = loanTotalsByCurr[c];
+          return "Total Loan: " + fmtMoney(tot.totalLoan, c) + " • " + fmtMoney(tot.annualCost, c) + "/yr";
+        }).join(" | ");
+        $("#loan-summary-meta").text(loanHeaderSummary);
+
+        var sortedLoans = filteredLoans.slice().sort(function (a, b) {
+          return b.principal - a.principal;
+        });
+
+        var $lbody = $("#loan-body").empty();
+
+        sortedLoans.forEach(function (l) {
+          var currPool = (loanTotalsByCurr[l.curr] && loanTotalsByCurr[l.curr].totalLoan) || 0;
+          var sharePct = currPool > 0 ? (l.principal / currPool) * 100 : 0;
+          var currBadge = l.origCurr !== l.curr
+            ? '<span class="pill pill-warn" title="Converted from ' + _.escape(l.origCurr) + ' @ ' + activeFx.toFixed(4) + '">' + _.escape(l.origCurr) + '→CAD</span>'
+            : '<span class="pill">' + _.escape(l.curr) + '</span>';
+
+          var rateBadge = l.rate > 0
+            ? '<span class="pill pill-alert">' + l.rate.toFixed(2) + '%</span>'
+            : '<span class="pill pill-stock">0.00%</span>';
+
+          var $row = $("<tr></tr>");
+          $row.html(
+            '<td class="left"><div class="sec-sym">' + _.escape(l.accountName) + ' <span class="pill pill-alert">Margin Loan</span></div>' +
+            '<div class="sec-name" title="Key for interest-rates.json accountLoanRates">' + _.escape(l.key) + '</div></td>' +
+            '<td class="left">' + _.escape(l.instName) + ' ' + currBadge + '</td>' +
+            '<td class="left">' + acctTypePillHtml(l.acctType, l.acctCategory) + '</td>' +
+            '<td style="color:var(--red);"><strong>' + fmtMoney(l.principal, l.curr) + '</strong></td>' +
+            '<td>' + rateBadge + ' <span class="share-txt">(' + _.escape(l.rateSource) + ')</span></td>' +
+            '<td style="color:var(--red);"><strong>' + fmtMoney(l.annualCost, l.curr) + '</strong></td>' +
+            '<td style="color:var(--red);">' + fmtMoney(l.monthlyCost, l.curr) + '</td>' +
+            '<td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill-red" style="width:' + Math.min(100, Math.max(0, sharePct)).toFixed(1) + '%"></div></div><span class="share-txt">' + sharePct.toFixed(1) + '%</span></div></td>'
+          );
+          $lbody.append($row);
+        });
+
+        loanCurrs.forEach(function (curr) {
+          var tot = loanTotalsByCurr[curr];
+          var avgRate = tot.totalLoan > 0 ? (tot.annualCost / tot.totalLoan) * 100 : 0;
+          var $totRow = $('<tr class="cash-total-row"></tr>');
+          $totRow.html(
+            '<td class="left" colspan="3">Total Margin Loans (' + _.escape(curr) + ')</td>' +
+            '<td style="color:var(--red);">' + fmtMoney(tot.totalLoan, curr) + '</td>' +
+            '<td>' + avgRate.toFixed(2) + '% avg</td>' +
+            '<td style="color:var(--red);">' + fmtMoney(tot.annualCost, curr) + '/yr</td>' +
+            '<td style="color:var(--red);">' + fmtMoney(tot.annualCost / 12, curr) + '/mo</td>' +
+            '<td>100.0%</td>'
+          );
+          $lbody.append($totRow);
+        });
       }
-
-      $("#usd-assets-t1135").html(
-        fmtMoney(cadEquivalent, "CAD") + ' <small>CAD</small>'
-      );
-      $("#usd-assets-t1135-sub").html(
-        fmtMoney(usdNonRegTotal, "USD") + " USD (excl. reg) " + statusPill
-      );
     }
 
     function render() {
@@ -1016,8 +1161,6 @@
 
       var rawSlices = normalizeSlices(rawPositions, rawInstitutions);
       var rawCashList = extractCashSlices(rawInstitutions, rawPositions);
-
-      renderT1135Card(rawSlices, rawCashList, activeFx);
 
       var allSlices = rawSlices.map(function (s) {
         if (convertToCad && s.origCurr === "USD") {
@@ -1191,10 +1334,12 @@
         }
       });
 
-      var anyExpanded = currentGroupKeys.some(function (k) { return !!expandedGroups[k]; });
-      $("#toggle-all-btn").text(anyExpanded ? "Collapse All" : "Expand All");
+      renderCashAndLoanSections(rawCashList, convertToCad, activeFx, selType, selInst, selCurr, query);
 
-      renderCashSectionAndCards(rawCashList, convertToCad, activeFx, selType, selInst, selCurr, query);
+      var anyExpanded = currentGroupKeys.some(function (k) { return !!expandedGroups[k]; }) ||
+        cashPanelExpanded ||
+        loanPanelExpanded;
+      $("#toggle-all-btn").text(anyExpanded ? "Collapse All" : "Expand All");
     }
 
     var addon, addonOptions;
@@ -1264,6 +1409,16 @@
         render();
       });
 
+      $("#cash-panel-toggle").on("click", function () {
+        cashPanelExpanded = !cashPanelExpanded;
+        render();
+      });
+
+      $("#loan-panel-toggle").on("click", function () {
+        loanPanelExpanded = !loanPanelExpanded;
+        render();
+      });
+
       $("#holdings-body").on("click", "tr.group-header", function () {
         var key = $(this).attr("data-gkey");
         expandedGroups[key] = !expandedGroups[key];
@@ -1277,12 +1432,18 @@
       });
 
       $("#toggle-all-btn").on("click", function () {
-        var anyExpanded = currentGroupKeys.some(function (k) { return !!expandedGroups[k]; });
+        var anyExpanded = currentGroupKeys.some(function (k) { return !!expandedGroups[k]; }) ||
+          cashPanelExpanded ||
+          loanPanelExpanded;
         if (anyExpanded) {
           expandedGroups = {};
           expandedRows = {};
+          cashPanelExpanded = false;
+          loanPanelExpanded = false;
         } else {
           currentGroupKeys.forEach(function (k) { expandedGroups[k] = true; });
+          cashPanelExpanded = true;
+          loanPanelExpanded = true;
         }
         render();
       });
