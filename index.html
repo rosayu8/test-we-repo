@@ -189,7 +189,6 @@
     var SECURITY_ID_MER = {};
     var NAME_MER_RULES = [];
     var NORMALIZED_MER = {};
-    var NORMALIZED_STOCKS = new Set();
 
     function applyMerConfig(cfg) {
       var data = cfg || {};
@@ -204,21 +203,23 @@
         var base = clean.split(".")[0];
         if (!(base in NORMALIZED_MER)) NORMALIZED_MER[base] = merMap[ticker];
       });
-
-      NORMALIZED_STOCKS = new Set();
-      (data.individualStocks || []).forEach(function (s) {
-        var clean = String(s).toUpperCase().trim();
-        NORMALIZED_STOCKS.add(clean);
-        NORMALIZED_STOCKS.add(clean.split(".")[0]);
-      });
     }
 
     function cleanStr(val) {
       return String(val || "").replace(/\s+/g, " ").toUpperCase().trim();
     }
 
+    function looksLikeFund(sec, posOrSec) {
+      var secType = cleanStr(sec.type || posOrSec.type || sec.asset_class || posOrSec.asset_class || sec.category);
+      if (/\b(ETF|MUTUAL|FUND|TRUST|POOLED|INDEX)\b/.test(secType)) return true;
+      if (/\b(EQUITY|STOCK|SHARE|COMMON|ADR|CASH|CURRENCY)\b/.test(secType)) return false;
+
+      var fullName = cleanStr((sec.name || "") + " " + (posOrSec.name || ""));
+      return /\b(ETF|INDEX|FUND|PORTFOLIO|SERIES|POOLED|MUTUAL|TRUST|UNIT)\b/.test(fullName);
+    }
+
     function lookupMer(posOrSec) {
-      if (!posOrSec) return { mer: 0, status: "unknown" };
+      if (!posOrSec) return { mer: 0, status: "stock" };
       var sec = posOrSec.security ? posOrSec.security : posOrSec;
 
       var secId = String(sec._id || sec.id || "").trim();
@@ -233,10 +234,6 @@
       if (sym && (sym in NORMALIZED_MER)) return { mer: NORMALIZED_MER[sym], status: "etf" };
       if (alnumSym && (alnumSym in NORMALIZED_MER)) return { mer: NORMALIZED_MER[alnumSym], status: "etf" };
 
-      if (sym && (NORMALIZED_STOCKS.has(withSuffix) || NORMALIZED_STOCKS.has(sym))) {
-        return { mer: 0, status: "stock" };
-      }
-
       var candidates = [sec.name, posOrSec.name, sec.symbol, posOrSec.symbol].concat(sec.aliases || []);
       for (var i = 0; i < candidates.length; i++) {
         var upperName = cleanStr(candidates[i]);
@@ -247,7 +244,11 @@
           }
         }
       }
-      return { mer: 0, status: "unknown" };
+
+      if (looksLikeFund(sec, posOrSec)) {
+        return { mer: 0, status: "unknown" };
+      }
+      return { mer: 0, status: "stock" };
     }
 
     function fmtMoney(val, curr) {
