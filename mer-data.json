@@ -82,52 +82,52 @@
         {
           "symbol": "IEFA",
           "name": "iShares Core MSCI EAFE ETF",
-          "weight": 3.91
+          "weight": 3.9122
         },
         {
           "symbol": "ASML.AS",
           "name": "ASML Holding NV",
-          "weight": 2.03
+          "weight": 2.0303
         },
         {
           "symbol": "ROP.SW",
           "name": "Roche Holding AG Ordinary Shares new",
-          "weight": 1.35
+          "weight": 1.3549
         },
         {
           "symbol": "HSBA.L",
           "name": "HSBC Holdings PLC",
-          "weight": 1.14
+          "weight": 1.1405
         },
         {
           "symbol": "NOVN.SW",
           "name": "Novartis AG Registered Shares",
-          "weight": 1.12
+          "weight": 1.1231
         },
         {
           "symbol": "AZN.L",
           "name": "AstraZeneca PLC",
-          "weight": 1.1
+          "weight": 1.1046
         },
         {
           "symbol": "SHEL.L",
           "name": "Shell PLC",
-          "weight": 1.1
+          "weight": 1.1035
         },
         {
           "symbol": "NESN.SW",
           "name": "Nestle SA",
-          "weight": 1.07
+          "weight": 1.0739
         },
         {
           "symbol": "SAP.DE",
           "name": "SAP SE",
-          "weight": 0.87
+          "weight": 0.8658
         },
         {
           "symbol": "8306.T",
           "name": "Mitsubishi UFJ Financial Group Inc",
-          "weight": 0.85
+          "weight": 0.8528
         }
       ],
       "updatedAt": "2026-12-14"
@@ -138,42 +138,42 @@
         {
           "symbol": "ITOT",
           "name": "iShares Core S&P Total US Stock Mkt ETF",
-          "weight": 36.39
+          "weight": 36.3862
         },
         {
           "symbol": "XIC",
           "name": "iShares Core S&P/TSX Cap Composite ETF",
-          "weight": 19.97
+          "weight": 19.9696
         },
         {
           "symbol": "XEF.TO",
           "name": "iShares Core MSCI EAFE IMI ETF",
-          "weight": 19.72
+          "weight": 19.7223
         },
         {
           "symbol": "XBB",
           "name": "iShares Core Canadian Universe Bond ETF",
-          "weight": 12.86
+          "weight": 12.8553
         },
         {
           "symbol": "XEC",
           "name": "iShares Core MSCI Emer Mkts IMI ETF",
-          "weight": 4.03
+          "weight": 4.0315
         },
         {
           "symbol": "XSH",
           "name": "iShares Core Canadian ST Corp Bd ETF",
-          "weight": 3.0
+          "weight": 3.0023
         },
         {
           "symbol": "GOVT",
           "name": "iShares US Treasury Bond ETF",
-          "weight": 1.95
+          "weight": 1.9522
         },
         {
           "symbol": "USIG",
           "name": "iShares Broad USD Invm Grd Corp Bd ETF",
-          "weight": 1.93
+          "weight": 1.9276
         }
       ],
       "updatedAt": "2026-12-14"
@@ -184,119 +184,119 @@
         {
           "symbol": "IXJ",
           "name": "iShares Global Healthcare ETF",
-          "weight": 99.9
+          "weight": 99.8995
         }
       ],
       "updatedAt": "2026-12-14"
     },
     "XQQ.TO": {
-      "yield": 24.0,
+      "yield": 0.24,
       "topHoldings": [
         {
           "symbol": "AAPL",
           "name": "Apple Inc",
-          "weight": 8.8
+          "weight": 8.8034
         },
         {
           "symbol": "NVDA",
           "name": "NVIDIA Corp",
-          "weight": 6.26
+          "weight": 6.2646
         },
         {
           "symbol": "MSFT",
           "name": "Microsoft Corp",
-          "weight": 6.16
+          "weight": 6.1646
         },
         {
           "symbol": "AMZN",
           "name": "Amazon.com Inc",
-          "weight": 4.76
+          "weight": 4.7556
         },
         {
           "symbol": "TSLA",
           "name": "Tesla Inc",
-          "weight": 3.7
+          "weight": 3.7035
         },
         {
           "symbol": "MU",
           "name": "Micron Technology Inc",
-          "weight": 3.67
+          "weight": 3.6683
         },
         {
           "symbol": "AMD",
           "name": "Advanced Micro Devices Inc",
-          "weight": 3.29
+          "weight": 3.2851
         },
         {
           "symbol": "META",
           "name": "Meta Platforms Inc Class A",
-          "weight": 3.21
+          "weight": 3.2097
         },
         {
           "symbol": "WMT",
           "name": "Walmart Inc",
-          "weight": 2.97
+          "weight": 2.9748
         },
         {
           "symbol": "GOOGL",
           "name": "Alphabet Inc Class A",
-          "weight": 2.95
+          "weight": 2.9513
         }
       ],
       "updatedAt": "2026-12-14"
     },
     "XRE.TO": {
-      "yield": 5.31,
+      "yield": 4.42,
       "topHoldings": [
         {
           "symbol": "REI-UN.TO",
           "name": "Riocan Real Estate Investment Trust",
-          "weight": 13.54
+          "weight": 13.5368
         },
         {
           "symbol": "GRT-UN.TO",
           "name": "Granite Real Estate Investment Trust Unit",
-          "weight": 11.88
+          "weight": 11.8776
         },
         {
           "symbol": "FCR-UN.TO",
           "name": "First Capital REIT",
-          "weight": 10.57
+          "weight": 10.5668
         },
         {
           "symbol": "CAR-UN.TO",
           "name": "Canadian Apartment Properties Real Estate Investment Trust Unit",
-          "weight": 10.07
+          "weight": 10.0689
         },
         {
           "symbol": "CHP-UN.TO",
           "name": "Choice Properties Real Estate Investment Trust",
-          "weight": 9.18
+          "weight": 9.1827
         },
         {
           "symbol": "SRU-UN.TO",
           "name": "SmartCentres Real Estate Investment Trust Trust Units Variable Voting",
-          "weight": 7.65
+          "weight": 7.6542
         },
         {
           "symbol": "DIR-UN.TO",
           "name": "Dream Industrial Real Estate Investment Trust",
-          "weight": 7.57
+          "weight": 7.5713
         },
         {
           "symbol": "PMZ-UN.TO",
           "name": "Primaris REIT Unit - Series A",
-          "weight": 5.92
+          "weight": 5.9197
         },
         {
           "symbol": "HR-UN.TO",
           "name": "H&R Real Estate Investment Trust Stapled Units Cons of 1 H&R REIT Ut ' 1 H&",
-          "weight": 5.32
+          "weight": 5.3229
         },
         {
           "symbol": "BEI-UN.TO",
           "name": "Boardwalk Real Estate Investment Trust",
-          "weight": 4.93
+          "weight": 4.9304
         }
       ],
       "updatedAt": "2026-12-14"
@@ -307,7 +307,7 @@
         {
           "symbol": "IVV",
           "name": "iShares Core S&P 500 ETF",
-          "weight": 99.83
+          "weight": 99.8278
         }
       ],
       "updatedAt": "2026-12-14"
@@ -318,22 +318,22 @@
         {
           "symbol": "L.TO",
           "name": "Loblaw Companies Ltd",
-          "weight": 26.57
+          "weight": 26.5689
         },
         {
           "symbol": "ATD.TO",
           "name": "Alimentation Couche-Tard Inc",
-          "weight": 23.89
+          "weight": 23.8942
         },
         {
           "symbol": "MRU.TO",
           "name": "Metro Inc",
-          "weight": 15.73
+          "weight": 15.7281
         },
         {
           "symbol": "WN.TO",
           "name": "George Weston Ltd",
-          "weight": 14.0
+          "weight": 13.9954
         },
         {
           "symbol": "SAP.TO",
@@ -343,27 +343,27 @@
         {
           "symbol": "EMP-A.TO",
           "name": "Empire Co Ltd Registered Shs -A- Non Vtg",
-          "weight": 4.99
+          "weight": 4.9917
         },
         {
           "symbol": "PBH.TO",
           "name": "Premium Brands Holdings Corp",
-          "weight": 2.87
+          "weight": 2.873
         },
         {
           "symbol": "NWC.TO",
           "name": "The North West Co Inc Ordinary Shares (Variable Voting)",
-          "weight": 2.14
+          "weight": 2.1449
         },
         {
           "symbol": "MFI.TO",
           "name": "Maple Leaf Foods Inc",
-          "weight": 1.64
+          "weight": 1.6408
         },
         {
           "symbol": "JWEL.TO",
           "name": "Jamieson Wellness Inc",
-          "weight": 1.44
+          "weight": 1.4424
         }
       ],
       "updatedAt": "2026-12-14"
@@ -374,27 +374,27 @@
         {
           "symbol": "XTOT.TO",
           "name": "iShares Core S&P Total U.S. Stk Mktt ETF",
-          "weight": 31.54
+          "weight": 31.5371
         },
         {
           "symbol": "XIC",
           "name": "iShares Core S&P/TSX Cap Composite ETF",
-          "weight": 25.47
+          "weight": 25.4663
         },
         {
           "symbol": "XEF.TO",
           "name": "iShares Core MSCI EAFE IMI ETF",
-          "weight": 24.22
+          "weight": 24.2233
         },
         {
           "symbol": "ITOT",
           "name": "iShares Core S&P Total US Stock Mkt ETF",
-          "weight": 13.66
+          "weight": 13.6566
         },
         {
           "symbol": "XEC",
           "name": "iShares Core MSCI Emer Mkts IMI ETF",
-          "weight": 5.04
+          "weight": 5.0412
         }
       ],
       "updatedAt": "2026-12-14"
@@ -405,27 +405,27 @@
         {
           "symbol": "CAUS",
           "name": "Avantis CIBC U.S. All-Cap Equity ETF",
-          "weight": 39.92
+          "weight": 39.9192
         },
         {
           "symbol": "CACE",
           "name": "Avantis CIBC Canadian Equity ETF",
-          "weight": 29.17
+          "weight": 29.1673
         },
         {
           "symbol": "CADE",
           "name": "Avantis CIBC International Equity ETF",
-          "weight": 15.34
+          "weight": 15.3367
         },
         {
           "symbol": "CAEM",
           "name": "Avantis CIBC Emerging Markets Equity ETF",
-          "weight": 7.87
+          "weight": 7.8702
         },
         {
           "symbol": "CASV",
           "name": "Avantis CIBC Global Small Cap Value ETF",
-          "weight": 7.63
+          "weight": 7.6254
         }
       ],
       "updatedAt": "2026-12-14"
@@ -441,57 +441,57 @@
       "updatedAt": "2026-12-14"
     },
     "EDGE.TO": {
-      "yield": 25.0,
+      "yield": 0.25,
       "topHoldings": [
         {
           "symbol": "HERO",
           "name": "Evolve E-Gaming ETF",
-          "weight": 14.58
+          "weight": 14.5798
         },
         {
           "symbol": "CYBR",
           "name": "Evolve Cyber Security ETF Hdg",
-          "weight": 14.15
+          "weight": 14.1537
         },
         {
           "symbol": "DATA",
           "name": "Evolve Cloud Computing ETF Hedged",
-          "weight": 11.58
+          "weight": 11.5775
         },
         {
           "symbol": "CARS",
           "name": "Evolve Automobile Innovation ETF H",
-          "weight": 9.9
+          "weight": 9.9019
         },
         {
           "symbol": "QCOM",
           "name": "Qualcomm Inc",
-          "weight": 2.49
+          "weight": 2.4948
         },
         {
           "symbol": "FISV",
           "name": "Fiserv Inc",
-          "weight": 1.73
+          "weight": 1.7286
         },
         {
           "symbol": "MA",
           "name": "Mastercard Inc Class A",
-          "weight": 1.56
+          "weight": 1.5649
         },
         {
           "symbol": "V",
           "name": "Visa Inc Class A",
-          "weight": 1.56
+          "weight": 1.5601
         },
         {
           "symbol": "CPAY",
           "name": "Corpay Inc",
-          "weight": 1.55
+          "weight": 1.5495
         },
         {
           "symbol": "ONC",
           "name": "BeOne Medicines Ltd ADR",
-          "weight": 1.55
+          "weight": 1.5458
         }
       ],
       "updatedAt": "2026-12-14"
@@ -507,22 +507,22 @@
         {
           "symbol": "TPU",
           "name": "TD U.S. Equity Index ETF",
-          "weight": 40.27
+          "weight": 40.2695
         },
         {
           "symbol": "TTP",
           "name": "TD Canadian Equity Index ETF",
-          "weight": 24.69
+          "weight": 24.6908
         },
         {
           "symbol": "TPE",
           "name": "TD International Equity Index ETF",
-          "weight": 19.76
+          "weight": 19.7555
         },
         {
           "symbol": "TDB",
           "name": "TD Canadian Aggregate Bond Index ETF",
-          "weight": 15.2
+          "weight": 15.1954
         }
       ],
       "updatedAt": "2026-12-14"
@@ -555,22 +555,22 @@
         {
           "symbol": "VUN",
           "name": "Vanguard MStar US Total Market Index ETF",
-          "weight": 45.27
+          "weight": 45.2663
         },
         {
           "symbol": "VCN",
           "name": "Vanguard FTSE Canada All Cap ETF",
-          "weight": 30.73
+          "weight": 30.7328
         },
         {
           "symbol": "VIU",
           "name": "Vanguard FTSE Dev AC ex Nrth Amer ETF",
-          "weight": 17.27
+          "weight": 17.2708
         },
         {
           "symbol": "VEE",
           "name": "Vanguard FTSE Emerging Mkts All Cap ETF",
-          "weight": 6.73
+          "weight": 6.7301
         }
       ],
       "updatedAt": "2026-12-14"
@@ -581,12 +581,12 @@
         {
           "symbol": "VUN",
           "name": "Vanguard MStar US Total Market Index ETF",
-          "weight": 36.62
+          "weight": 36.6228
         },
         {
           "symbol": "VCN",
           "name": "Vanguard FTSE Canada All Cap ETF",
-          "weight": 24.76
+          "weight": 24.7603
         },
         {
           "symbol": "VIU",
@@ -596,22 +596,22 @@
         {
           "symbol": "VAB",
           "name": "Vanguard Canadian Aggregate Bond ETF",
-          "weight": 11.55
+          "weight": 11.5453
         },
         {
           "symbol": "VEE",
           "name": "Vanguard FTSE Emerging Mkts All Cap ETF",
-          "weight": 5.35
+          "weight": 5.3523
         },
         {
           "symbol": "VBG",
           "name": "Vanguard Global ex-US Aggt Bd ETF CAD-H",
-          "weight": 3.77
+          "weight": 3.7723
         },
         {
           "symbol": "VBU",
           "name": "Vanguard US Aggregate Bond ETF CAD-H",
-          "weight": 3.59
+          "weight": 3.587
         }
       ],
       "updatedAt": "2026-12-14"
@@ -622,52 +622,52 @@
         {
           "symbol": "MPC",
           "name": "Marathon Petroleum Corp",
-          "weight": 0.68
+          "weight": 0.6754
         },
         {
           "symbol": "GM",
           "name": "General Motors Co",
-          "weight": 0.63
+          "weight": 0.6267
         },
         {
           "symbol": "ACN",
           "name": "Accenture PLC Class A",
-          "weight": 0.6
+          "weight": 0.602
         },
         {
           "symbol": "EOG",
           "name": "EOG Resources Inc",
-          "weight": 0.57
+          "weight": 0.5691
         },
         {
           "symbol": "T",
           "name": "AT&T Inc",
-          "weight": 0.56
+          "weight": 0.5577
         },
         {
           "symbol": "CVS",
           "name": "CVS Health Corp",
-          "weight": 0.55
+          "weight": 0.5494
         },
         {
           "symbol": "PFE",
           "name": "Pfizer Inc",
-          "weight": 0.52
+          "weight": 0.5213
         },
         {
           "symbol": "CVX",
           "name": "Chevron Corp",
-          "weight": 0.51
+          "weight": 0.5128
         },
         {
           "symbol": "VZ",
           "name": "Verizon Communications Inc",
-          "weight": 0.5
+          "weight": 0.5029
         },
         {
           "symbol": "BMY",
           "name": "Bristol-Myers Squibb Co",
-          "weight": 0.5
+          "weight": 0.4974
         }
       ],
       "updatedAt": "2026-12-14"
@@ -678,52 +678,52 @@
         {
           "symbol": "ASML.AS",
           "name": "ASML Holding NV",
-          "weight": 3.48
+          "weight": 3.4779
         },
         {
           "symbol": "ROP.SW",
           "name": "Roche Holding AG Ordinary Shares new",
-          "weight": 2.27
+          "weight": 2.2691
         },
         {
           "symbol": "HSBA.L",
           "name": "HSBC Holdings PLC",
-          "weight": 1.9
+          "weight": 1.8954
         },
         {
           "symbol": "SHEL.L",
           "name": "Shell PLC",
-          "weight": 1.85
+          "weight": 1.853
         },
         {
           "symbol": "NOVN.SW",
           "name": "Novartis AG Registered Shares",
-          "weight": 1.84
+          "weight": 1.8423
         },
         {
           "symbol": "AZN.L",
           "name": "AstraZeneca PLC",
-          "weight": 1.84
+          "weight": 1.8402
         },
         {
           "symbol": "NESN.SW",
           "name": "Nestle SA",
-          "weight": 1.79
+          "weight": 1.7896
         },
         {
           "symbol": "SAP.DE",
           "name": "SAP SE",
-          "weight": 1.34
+          "weight": 1.3428
         },
         {
           "symbol": "SIE.DE",
           "name": "Siemens AG",
-          "weight": 1.34
+          "weight": 1.3414
         },
         {
           "symbol": "ALV.DE",
           "name": "Allianz SE",
-          "weight": 1.3
+          "weight": 1.302
         }
       ],
       "updatedAt": "2026-12-14"
@@ -734,52 +734,52 @@
         {
           "symbol": "0700.HK",
           "name": "Tencent Holdings Ltd",
-          "weight": 20.15
+          "weight": 19.9627
         },
         {
           "symbol": "9988.HK",
           "name": "Alibaba Group Holding Ltd Ordinary Shares",
-          "weight": 13.5
+          "weight": 12.9289
         },
         {
           "symbol": "00939",
           "name": "China Construction Bank Corp Class H",
-          "weight": 7.15
+          "weight": 7.4114
         },
         {
           "symbol": "01398",
           "name": "Industrial And Commercial Bank Of China Ltd Class H",
-          "weight": 4.15
+          "weight": 4.3239
         },
         {
           "symbol": "3690.HK",
           "name": "Meituan Class B",
-          "weight": 2.96
+          "weight": 2.9488
         },
         {
           "symbol": "9999.HK",
           "name": "NetEase Inc Ordinary Shares",
-          "weight": 2.73
+          "weight": 2.8146
         },
         {
           "symbol": "02318",
           "name": "Ping An Insurance (Group) Co. of China Ltd Class H",
-          "weight": 2.62
-        },
-        {
-          "symbol": "01211",
-          "name": "BYD Co Ltd Class H",
-          "weight": 2.06
+          "weight": 2.6574
         },
         {
           "symbol": "9618.HK",
           "name": "JD.com Inc Ordinary Shares - Class A",
-          "weight": 2.03
+          "weight": 2.0853
+        },
+        {
+          "symbol": "01211",
+          "name": "BYD Co Ltd Class H",
+          "weight": 2.0093
         },
         {
           "symbol": "03968",
           "name": "China Merchants Bank Co Ltd Class H",
-          "weight": 1.67
+          "weight": 1.7119
         }
       ],
       "updatedAt": "2026-12-14"
@@ -790,52 +790,52 @@
         {
           "symbol": "RY",
           "name": "Royal Bank of Canada",
-          "weight": 7.77
+          "weight": 7.7921
         },
         {
           "symbol": "TD",
           "name": "The Toronto-Dominion Bank",
-          "weight": 5.63
+          "weight": 5.653
         },
         {
           "symbol": "SHOP",
           "name": "Shopify Inc Registered Shs -A- Subord Vtg",
-          "weight": 4.96
+          "weight": 4.9388
         },
         {
           "symbol": "BMO.TO",
           "name": "Bank of Montreal",
-          "weight": 3.35
+          "weight": 3.3678
         },
         {
           "symbol": "BNS.TO",
           "name": "Bank of Nova Scotia",
-          "weight": 3.13
+          "weight": 3.1283
         },
         {
           "symbol": "ENB.TO",
           "name": "Enbridge Inc",
-          "weight": 2.93
+          "weight": 2.9439
         },
         {
           "symbol": "CM.TO",
           "name": "Canadian Imperial Bank of Commerce",
-          "weight": 2.93
+          "weight": 2.9349
         },
         {
           "symbol": "CNQ.TO",
           "name": "Canadian Natural Resources Ltd",
-          "weight": 2.78
+          "weight": 2.8497
         },
         {
           "symbol": "AEM.TO",
           "name": "Agnico Eagle Mines Ltd",
-          "weight": 2.6
+          "weight": 2.514
         },
         {
           "symbol": "BN",
           "name": "Brookfield Corp Registered Shs -A- Limited Vtg",
-          "weight": 2.47
+          "weight": 2.4317
         }
       ],
       "updatedAt": "2026-12-14"
@@ -846,32 +846,32 @@
         {
           "symbol": "TD",
           "name": "The Toronto-Dominion Bank",
-          "weight": 17.22
-        },
-        {
-          "symbol": "BNS.TO",
-          "name": "Bank of Nova Scotia",
-          "weight": 16.77
+          "weight": 17.2553
         },
         {
           "symbol": "BMO.TO",
           "name": "Bank of Montreal",
-          "weight": 16.7
+          "weight": 16.7442
+        },
+        {
+          "symbol": "BNS.TO",
+          "name": "Bank of Nova Scotia",
+          "weight": 16.7346
         },
         {
           "symbol": "CM.TO",
           "name": "Canadian Imperial Bank of Commerce",
-          "weight": 16.69
-        },
-        {
-          "symbol": "NA.TO",
-          "name": "National Bank of Canada",
-          "weight": 16.31
+          "weight": 16.6819
         },
         {
           "symbol": "RY",
           "name": "Royal Bank of Canada",
-          "weight": 16.28
+          "weight": 16.2799
+        },
+        {
+          "symbol": "NA.TO",
+          "name": "National Bank of Canada",
+          "weight": 16.2681
         }
       ],
       "updatedAt": "2026-12-14"
@@ -882,7 +882,7 @@
         {
           "symbol": "MBB",
           "name": "iShares MBS ETF",
-          "weight": 25.15
+          "weight": 25.234
         }
       ],
       "updatedAt": "2026-12-14"
@@ -893,52 +893,52 @@
         {
           "symbol": "WTB.L",
           "name": "Whitbread PLC",
-          "weight": 0.74
+          "weight": 0.7411
         },
         {
           "symbol": "PRU.AX",
           "name": "Perseus Mining Ltd",
-          "weight": 0.69
+          "weight": 0.6944
         },
         {
           "symbol": "TVE.TO",
           "name": "Tamarack Valley Energy Ltd Ordinary Shares - New",
-          "weight": 0.65
+          "weight": 0.6522
         },
         {
           "symbol": "BRBY.L",
           "name": "Burberry Group PLC",
-          "weight": 0.6
+          "weight": 0.5993
         },
         {
           "symbol": "JMAT.L",
           "name": "Johnson Matthey PLC",
-          "weight": 0.59
+          "weight": 0.5929
         },
         {
           "symbol": "BGEO.L",
           "name": "Lion Finance Group PLC",
-          "weight": 0.59
+          "weight": 0.5873
         },
         {
           "symbol": "BTO.TO",
           "name": "B2Gold Corp",
-          "weight": 0.58
+          "weight": 0.5826
         },
         {
           "symbol": "OGC.TO",
           "name": "OceanaGold Corp",
-          "weight": 0.58
+          "weight": 0.5803
         },
         {
           "symbol": "DRX.L",
           "name": "Drax Group PLC",
-          "weight": 0.53
+          "weight": 0.529
         },
         {
           "symbol": "CLIS.TA",
           "name": "Clal Insurance Enterprises Holdings Ltd",
-          "weight": 0.52
+          "weight": 0.5206
         }
       ],
       "updatedAt": "2026-12-14"
@@ -949,7 +949,7 @@
         {
           "symbol": "FGXXX",
           "name": "First American Government Obligs X",
-          "weight": 0.02
+          "weight": 0.0234
         }
       ],
       "updatedAt": "2026-12-14"
@@ -960,22 +960,22 @@
         {
           "symbol": "2330.TW",
           "name": "Taiwan Semiconductor Manufacturing Co Ltd",
-          "weight": 19.42
+          "weight": 19.4236
         },
         {
           "symbol": "005930.KQ",
           "name": "Samsung Electronics Co Ltd",
-          "weight": 7.71
+          "weight": 7.7095
         },
         {
           "symbol": "000660.KQ",
           "name": "SK hynix Inc",
-          "weight": 5.99
+          "weight": 5.9899
         },
         {
           "symbol": "2454.TW",
           "name": "MediaTek Inc",
-          "weight": 2.0
+          "weight": 1.995
         },
         {
           "symbol": "HDFCBANK.NS",
@@ -985,139 +985,139 @@
         {
           "symbol": "ICICIBANK.NS",
           "name": "ICICI Bank Ltd",
-          "weight": 1.1
+          "weight": 1.1045
         },
         {
           "symbol": "005935",
           "name": "Samsung Electronics Co Ltd Pfd Registered Shs Non-Voting",
-          "weight": 1.08
+          "weight": 1.0787
         },
         {
           "symbol": "RELIANCE.NS",
           "name": "Reliance Industries Ltd",
-          "weight": 0.98
+          "weight": 0.9836
         },
         {
           "symbol": "2317.TW",
           "name": "Hon Hai Precision Industry Co Ltd",
-          "weight": 0.97
+          "weight": 0.9664
         },
         {
           "symbol": "2308.TW",
           "name": "Delta Electronics Inc",
-          "weight": 0.79
+          "weight": 0.7862
         }
       ],
       "updatedAt": "2026-12-14"
     },
     "EWG": {
-      "yield": 1.7,
+      "yield": 2.07,
       "topHoldings": [
         {
           "symbol": "SAP.DE",
           "name": "SAP SE",
-          "weight": 11.47
+          "weight": 11.4702
         },
         {
           "symbol": "SIE.DE",
           "name": "Siemens AG",
-          "weight": 11.03
+          "weight": 11.0313
         },
         {
           "symbol": "ALV.DE",
           "name": "Allianz SE",
-          "weight": 10.52
+          "weight": 10.5236
         },
         {
           "symbol": "ENR.DE",
           "name": "Siemens Energy AG Ordinary Shares",
-          "weight": 5.57
+          "weight": 5.5728
         },
         {
           "symbol": "DTE.DE",
           "name": "Deutsche Telekom AG",
-          "weight": 5.19
+          "weight": 5.1901
         },
         {
           "symbol": "MUV2.DE",
           "name": "Munchener Ruckversicherungs-Gesellschaft AG",
-          "weight": 4.56
+          "weight": 4.5573
         },
         {
           "symbol": "IFX.DE",
           "name": "Infineon Technologies AG",
-          "weight": 3.52
+          "weight": 3.5153
         },
         {
           "symbol": "DB1.DE",
           "name": "Deutsche Boerse AG",
-          "weight": 3.51
+          "weight": 3.5091
         },
         {
           "symbol": "DBK.DE",
           "name": "Deutsche Bank AG",
-          "weight": 3.31
+          "weight": 3.3105
         },
         {
           "symbol": "DHL.DE",
           "name": "DHL AG",
-          "weight": 3.25
+          "weight": 3.2492
         }
       ],
       "updatedAt": "2026-12-14"
     },
     "EWL": {
-      "yield": 1.04,
+      "yield": 1.72,
       "topHoldings": [
         {
           "symbol": "ROP.SW",
           "name": "Roche Holding AG Ordinary Shares new",
-          "weight": 14.93
+          "weight": 14.9297
         },
         {
           "symbol": "NOVN.SW",
           "name": "Novartis AG Registered Shares",
-          "weight": 12.06
+          "weight": 12.0645
         },
         {
           "symbol": "NESN.SW",
           "name": "Nestle SA",
-          "weight": 11.65
+          "weight": 11.6469
         },
         {
           "symbol": "UBSG.SW",
           "name": "UBS Group AG Registered Shares",
-          "weight": 5.47
+          "weight": 5.4711
         },
         {
           "symbol": "ZURN.SW",
           "name": "Zurich Insurance Group AG",
-          "weight": 4.55
+          "weight": 4.5478
         },
         {
           "symbol": "CFR.SW",
           "name": "Compagnie Financiere Richemont SA Class A",
-          "weight": 4.48
+          "weight": 4.4769
         },
         {
           "symbol": "ABBN.SW",
           "name": "ABB Ltd",
-          "weight": 4.45
+          "weight": 4.4544
         },
         {
           "symbol": "LONN.SW",
           "name": "Lonza Group Ltd",
-          "weight": 3.04
+          "weight": 3.0432
         },
         {
           "symbol": "SREN.SW",
           "name": "Swiss Re AG",
-          "weight": 2.73
+          "weight": 2.7343
         },
         {
           "symbol": "HOLN.SW",
           "name": "Holcim Ltd",
-          "weight": 2.51
+          "weight": 2.5135
         }
       ],
       "updatedAt": "2026-12-14"
@@ -1128,42 +1128,42 @@
         {
           "symbol": "O39.SI",
           "name": "Oversea-Chinese Banking Corp Ltd",
-          "weight": 23.95
+          "weight": 23.9484
         },
         {
           "symbol": "D05.SI",
           "name": "DBS Group Holdings Ltd",
-          "weight": 23.74
+          "weight": 23.7409
         },
         {
           "symbol": "SE",
           "name": "Sea Ltd ADR",
-          "weight": 5.07
+          "weight": 5.0722
         },
         {
           "symbol": "S68.SI",
           "name": "Singapore Exchange Ltd",
-          "weight": 5.03
+          "weight": 5.0296
         },
         {
           "symbol": "Z74.SI",
           "name": "Singapore Telecommunications Ltd",
-          "weight": 4.85
+          "weight": 4.8507
         },
         {
           "symbol": "U11.SI",
           "name": "United Overseas Bank Ltd",
-          "weight": 4.82
+          "weight": 4.8232
         },
         {
           "symbol": "S63.SI",
           "name": "Singapore Technologies Engineering Ltd",
-          "weight": 4.81
+          "weight": 4.8092
         },
         {
           "symbol": "GRAB",
           "name": "Grab Holdings Ltd Class A",
-          "weight": 4.75
+          "weight": 4.7548
         },
         {
           "symbol": "BS6.SI",
@@ -1173,7 +1173,7 @@
         {
           "symbol": "C6L.SI",
           "name": "Singapore Airlines Ltd",
-          "weight": 4.61
+          "weight": 4.6071
         }
       ],
       "updatedAt": "2026-12-14"
@@ -1184,52 +1184,52 @@
         {
           "symbol": "HSBA.L",
           "name": "HSBC Holdings PLC",
-          "weight": 9.2
+          "weight": 9.2039
         },
         {
           "symbol": "SHEL.L",
           "name": "Shell PLC",
-          "weight": 8.99
+          "weight": 8.9904
         },
         {
           "symbol": "AZN.L",
           "name": "AstraZeneca PLC",
-          "weight": 8.94
+          "weight": 8.9357
         },
         {
           "symbol": "RR.L",
           "name": "Rolls-Royce Holdings PLC",
-          "weight": 4.67
+          "weight": 4.6665
         },
         {
           "symbol": "ULVR.L",
           "name": "Unilever PLC",
-          "weight": 4.57
+          "weight": 4.5726
         },
         {
           "symbol": "BATS.L",
           "name": "British American Tobacco PLC",
-          "weight": 3.92
+          "weight": 3.9219
         },
         {
           "symbol": "BP.L",
           "name": "BP PLC",
-          "weight": 3.77
+          "weight": 3.7673
         },
         {
           "symbol": "GSK.L",
           "name": "GSK PLC",
-          "weight": 3.36
+          "weight": 3.3576
         },
         {
           "symbol": "NG.L",
           "name": "National Grid PLC",
-          "weight": 2.69
+          "weight": 2.6854
         },
         {
           "symbol": "RIO.L",
           "name": "Rio Tinto PLC Ordinary Shares",
-          "weight": 2.68
+          "weight": 2.682
         }
       ],
       "updatedAt": "2026-12-14"
@@ -1245,22 +1245,22 @@
         {
           "symbol": "005930.KQ",
           "name": "Samsung Electronics Co Ltd",
-          "weight": 21.08
+          "weight": 21.0842
         },
         {
           "symbol": "402340.KQ",
           "name": "SK Square",
-          "weight": 2.77
+          "weight": 2.7701
         },
         {
           "symbol": "105560.KQ",
           "name": "KB Financial Group Inc",
-          "weight": 2.18
+          "weight": 2.1796
         },
         {
           "symbol": "009150.KQ",
           "name": "Samsung Electro-Mechanics Co Ltd",
-          "weight": 2.17
+          "weight": 2.1748
         },
         {
           "symbol": "068270.KS",
@@ -1270,78 +1270,78 @@
         {
           "symbol": "055550.KQ",
           "name": "Shinhan Financial Group Co Ltd",
-          "weight": 1.65
+          "weight": 1.6535
         },
         {
           "symbol": "005380.KQ",
           "name": "Hyundai Motor Co",
-          "weight": 1.57
+          "weight": 1.5668
         },
         {
           "symbol": "086790.KQ",
           "name": "Hana Financial Group Inc",
-          "weight": 1.55
+          "weight": 1.5531
         },
         {
           "symbol": "006400.KQ",
           "name": "Samsung SDI Co Ltd",
-          "weight": 1.37
+          "weight": 1.3708
         }
       ],
       "updatedAt": "2026-12-14"
     },
     "FLIN": {
-      "yield": 40.0,
+      "yield": 0.4,
       "topHoldings": [
         {
           "symbol": "HDFCBANK.NS",
           "name": "HDFC Bank Ltd",
-          "weight": 5.84
+          "weight": 5.8354
         },
         {
           "symbol": "RELIANCE.NS",
           "name": "Reliance Industries Ltd",
-          "weight": 5.44
+          "weight": 5.4419
         },
         {
           "symbol": "ICICIBANK.NS",
           "name": "ICICI Bank Ltd",
-          "weight": 5.24
+          "weight": 5.2359
         },
         {
           "symbol": "BHARTIARTL.NS",
           "name": "Bharti Airtel Ltd",
-          "weight": 3.91
+          "weight": 3.9121
         },
         {
           "symbol": "INFY.NS",
           "name": "Infosys Ltd",
-          "weight": 2.45
+          "weight": 2.4477
         },
         {
           "symbol": "M&M.NS",
           "name": "Mahindra & Mahindra Ltd",
-          "weight": 1.9
+          "weight": 1.8956
         },
         {
           "symbol": "AXISBANK.BO",
           "name": "Axis Bank Ltd",
-          "weight": 1.87
+          "weight": 1.8707
         },
         {
           "symbol": "BAJFINANCE.BO",
           "name": "Bajaj Finance Ltd",
-          "weight": 1.75
+          "weight": 1.7497
         },
         {
           "symbol": "LT.NS",
           "name": "Larsen & Toubro Ltd",
-          "weight": 1.66
+          "weight": 1.6624
         },
         {
           "symbol": "KOTAKBANK.NS",
           "name": "Kotak Mahindra Bank Ltd",
-          "weight": 1.64
+          "weight": 1.6442
         }
       ],
       "updatedAt": "2026-12-14"
@@ -1352,220 +1352,220 @@
         {
           "symbol": "WELL",
           "name": "Welltower Inc",
-          "weight": 8.08
+          "weight": 8.0775
         },
         {
           "symbol": "PLD",
           "name": "Prologis Inc",
-          "weight": 8.05
+          "weight": 8.0485
         },
         {
           "symbol": "EQIX",
           "name": "Equinix Inc",
-          "weight": 7.83
+          "weight": 7.832
         },
         {
           "symbol": "AMT",
           "name": "American Tower Corp",
-          "weight": 7.51
+          "weight": 7.5145
         },
         {
           "symbol": "SPG",
           "name": "Simon Property Group Inc",
-          "weight": 6.59
+          "weight": 6.5939
         },
         {
           "symbol": "VMRK",
           "name": "Vivmark Residential",
-          "weight": 4.64
+          "weight": 4.6412
         },
         {
           "symbol": "O",
           "name": "Realty Income Corp",
-          "weight": 4.58
+          "weight": 4.5819
         },
         {
           "symbol": "PSA",
           "name": "Public Storage",
-          "weight": 4.48
+          "weight": 4.4794
         },
         {
           "symbol": "VTR",
           "name": "Ventas Inc",
-          "weight": 4.47
+          "weight": 4.4662
         },
         {
           "symbol": "DLR",
           "name": "Digital Realty Trust Inc",
-          "weight": 4.27
+          "weight": 4.2737
         }
       ],
       "updatedAt": "2026-12-14"
     },
     "IJH": {
-      "yield": 3.97,
+      "yield": 1.24,
       "topHoldings": [
         {
           "symbol": "ATI",
           "name": "ATI Inc",
-          "weight": 0.75
+          "weight": 0.7507
         },
         {
           "symbol": "USFD",
           "name": "US Foods Holding Corp",
-          "weight": 0.72
+          "weight": 0.7176
         },
         {
           "symbol": "ROIV",
           "name": "Roivant Sciences Ltd Ordinary Shares",
-          "weight": 0.72
+          "weight": 0.7151
         },
         {
           "symbol": "FTI",
           "name": "TechnipFMC PLC",
-          "weight": 0.71
+          "weight": 0.7076
         },
         {
           "symbol": "UTHR",
           "name": "United Therapeutics Corp",
-          "weight": 0.7
+          "weight": 0.7041
         },
         {
           "symbol": "THC",
           "name": "Tenet Healthcare Corp",
-          "weight": 0.67
+          "weight": 0.6716
         },
         {
           "symbol": "ENTG",
           "name": "Entegris Inc",
-          "weight": 0.66
+          "weight": 0.6622
         },
         {
           "symbol": "RS",
           "name": "Reliance Inc",
-          "weight": 0.64
+          "weight": 0.6371
         },
         {
           "symbol": "XPO",
           "name": "XPO Inc",
-          "weight": 0.63
+          "weight": 0.6345
         },
         {
           "symbol": "RGLD",
           "name": "Royal Gold Inc",
-          "weight": 0.63
+          "weight": 0.6335
         }
       ],
       "updatedAt": "2026-12-14"
     },
     "IJR": {
-      "yield": 0.95,
+      "yield": 1.24,
       "topHoldings": [
         {
           "symbol": "XTSLA",
           "name": "BlackRock Cash Funds Treasury SL Agency",
-          "weight": 1.21
+          "weight": 1.2119
         },
         {
           "symbol": "VSAT",
           "name": "Viasat Inc",
-          "weight": 0.59
+          "weight": 0.5919
         },
         {
           "symbol": "TGTX",
           "name": "TG Therapeutics Inc",
-          "weight": 0.57
+          "weight": 0.5688
         },
         {
           "symbol": "MTCH",
           "name": "Match Group Inc Ordinary Shares - New",
-          "weight": 0.56
+          "weight": 0.5628
         },
         {
           "symbol": "PAYC",
           "name": "Paycom Software Inc",
-          "weight": 0.54
+          "weight": 0.537
         },
         {
           "symbol": "RHP",
           "name": "Ryman Hospitality Properties Inc",
-          "weight": 0.54
+          "weight": 0.537
         },
         {
           "symbol": "LTH",
           "name": "Life Time Group Holdings Inc",
-          "weight": 0.54
+          "weight": 0.5369
         },
         {
           "symbol": "PTGX",
           "name": "Protagonist Therapeutics Inc",
-          "weight": 0.53
+          "weight": 0.5298
         },
         {
           "symbol": "ALKS",
           "name": "Alkermes PLC",
-          "weight": 0.5
+          "weight": 0.5011
         },
         {
           "symbol": "EPAM",
           "name": "EPAM Systems Inc",
-          "weight": 0.49
+          "weight": 0.4927
         }
       ],
       "updatedAt": "2026-12-14"
     },
     "IXC": {
-      "yield": 1.89,
+      "yield": 2.77,
       "topHoldings": [
         {
           "symbol": "XOM",
           "name": "ExxonMobil Holdings Corp",
-          "weight": 18.03
+          "weight": 18.0322
         },
         {
           "symbol": "CVX",
           "name": "Chevron Corp",
-          "weight": 11.37
+          "weight": 11.3734
         },
         {
           "symbol": "SHEL.L",
           "name": "Shell PLC",
-          "weight": 7.55
+          "weight": 7.5482
         },
         {
           "symbol": "TTE.PA",
           "name": "TotalEnergies SE",
-          "weight": 4.75
+          "weight": 4.7454
         },
         {
           "symbol": "COP",
           "name": "ConocoPhillips",
-          "weight": 4.52
+          "weight": 4.5157
         },
         {
           "symbol": "BP.L",
           "name": "BP PLC",
-          "weight": 3.13
+          "weight": 3.1268
         },
         {
           "symbol": "ENB.TO",
           "name": "Enbridge Inc",
-          "weight": 2.87
+          "weight": 2.8744
         },
         {
           "symbol": "MPC",
           "name": "Marathon Petroleum Corp",
-          "weight": 2.84
+          "weight": 2.8359
         },
         {
           "symbol": "PSX",
           "name": "Phillips 66",
-          "weight": 2.67
+          "weight": 2.6667
         },
         {
           "symbol": "VLO",
           "name": "Valero Energy Corp",
-          "weight": 2.66
+          "weight": 2.6575
         }
       ],
       "updatedAt": "2026-12-14"
@@ -1576,52 +1576,52 @@
         {
           "symbol": "WELL",
           "name": "Welltower Inc",
-          "weight": 9.98
+          "weight": 9.9796
         },
         {
           "symbol": "PLD",
           "name": "Prologis Inc",
-          "weight": 6.76
+          "weight": 6.7595
         },
         {
           "symbol": "EQIX",
           "name": "Equinix Inc",
-          "weight": 5.46
+          "weight": 5.4574
         },
         {
           "symbol": "SPG",
           "name": "Simon Property Group Inc",
-          "weight": 4.2
+          "weight": 4.2003
         },
         {
           "symbol": "DLR",
           "name": "Digital Realty Trust Inc",
-          "weight": 3.43
+          "weight": 3.4273
         },
         {
           "symbol": "PSA",
           "name": "Public Storage",
-          "weight": 3.15
+          "weight": 3.1538
         },
         {
           "symbol": "O",
           "name": "Realty Income Corp",
-          "weight": 3.14
+          "weight": 3.1355
         },
         {
           "symbol": "VMRK",
           "name": "Vivmark Residential",
-          "weight": 2.79
+          "weight": 2.7915
         },
         {
           "symbol": "VTR",
           "name": "Ventas Inc",
-          "weight": 2.52
+          "weight": 2.5212
         },
         {
           "symbol": "GMG.AX",
           "name": "Goodman Group",
-          "weight": 2.08
+          "weight": 2.0847
         }
       ],
       "updatedAt": "2026-12-14"
@@ -1632,52 +1632,52 @@
         {
           "symbol": "6532.T",
           "name": "BayCurrent Inc",
-          "weight": 0.36
+          "weight": 0.3562
         },
         {
           "symbol": "BSL.AX",
           "name": "BlueScope Steel Ltd",
-          "weight": 0.28
+          "weight": 0.2761
         },
         {
           "symbol": "IMI.L",
           "name": "IMI PLC",
-          "weight": 0.26
+          "weight": 0.2611
         },
         {
           "symbol": "HSX.L",
           "name": "Hiscox Ltd",
-          "weight": 0.25
+          "weight": 0.2455
         },
         {
           "symbol": "PSPN.SW",
           "name": "PSP Swiss Property AG",
-          "weight": 0.25
+          "weight": 0.245
         },
         {
           "symbol": "STB.OL",
           "name": "Storebrand ASA",
-          "weight": 0.24
+          "weight": 0.2382
         },
         {
           "symbol": "3563.T",
           "name": "Food & Life Companies Ltd",
-          "weight": 0.23
+          "weight": 0.2348
         },
         {
           "symbol": "SUBC.OL",
           "name": "Subsea 7 SA",
-          "weight": 0.23
+          "weight": 0.2338
         },
         {
           "symbol": "5831.T",
           "name": "Shizuoka Financial Group Inc",
-          "weight": 0.23
+          "weight": 0.2288
         },
         {
           "symbol": "GTT.PA",
           "name": "Gaztransport et technigaz SA",
-          "weight": 0.22
+          "weight": 0.2236
         }
       ],
       "updatedAt": "2026-12-14"
@@ -1693,215 +1693,215 @@
         {
           "symbol": "2330.TW",
           "name": "Taiwan Semiconductor Manufacturing Co Ltd",
-          "weight": 13.96
+          "weight": 13.9574
         },
         {
           "symbol": "0700.HK",
           "name": "Tencent Holdings Ltd",
-          "weight": 2.37
+          "weight": 2.3712
         },
         {
           "symbol": "9988.HK",
           "name": "Alibaba Group Holding Ltd Ordinary Shares",
-          "weight": 1.88
+          "weight": 1.8795
         },
         {
           "symbol": "2454.TW",
           "name": "MediaTek Inc",
-          "weight": 1.67
+          "weight": 1.6691
         },
         {
           "symbol": "00939",
           "name": "China Construction Bank Corp Class H",
-          "weight": 1.08
+          "weight": 1.0842
         },
         {
           "symbol": "HDFCBANK.NS",
           "name": "HDFC Bank Ltd",
-          "weight": 0.99
+          "weight": 0.9935
         },
         {
           "symbol": "IBN",
           "name": "ICICI Bank Ltd ADR",
-          "weight": 0.95
+          "weight": 0.9462
         },
         {
           "symbol": "RIGD",
           "name": "Reliance Industries Ltd GDR - 144A",
-          "weight": 0.91
+          "weight": 0.9051
         },
         {
           "symbol": "2317.TW",
           "name": "Hon Hai Precision Industry Co Ltd",
-          "weight": 0.82
+          "weight": 0.8247
         },
         {
           "symbol": "BHARTIARTL.NS",
           "name": "Bharti Airtel Ltd",
-          "weight": 0.67
+          "weight": 0.6721
         }
       ],
       "updatedAt": "2026-12-14"
     },
     "SPTM": {
-      "yield": 1.09,
+      "yield": 1.1,
       "topHoldings": [
         {
           "symbol": "AAPL",
           "name": "Apple Inc",
-          "weight": 7.51
+          "weight": 7.5085
         },
         {
           "symbol": "NVDA",
           "name": "NVIDIA Corp",
-          "weight": 5.37
+          "weight": 5.3655
         },
         {
           "symbol": "MSFT",
           "name": "Microsoft Corp",
-          "weight": 5.26
+          "weight": 5.2573
         },
         {
           "symbol": "AMZN",
           "name": "Amazon.com Inc",
-          "weight": 3.69
+          "weight": 3.6935
         },
         {
           "symbol": "GOOGL",
           "name": "Alphabet Inc Class A",
-          "weight": 2.52
+          "weight": 2.5162
         },
         {
           "symbol": "AVGO",
           "name": "Broadcom Inc",
-          "weight": 2.24
+          "weight": 2.2393
         },
         {
           "symbol": "META",
           "name": "Meta Platforms Inc Class A",
-          "weight": 2.03
+          "weight": 2.0259
         },
         {
           "symbol": "GOOG",
           "name": "Alphabet Inc Class C",
-          "weight": 2.02
+          "weight": 2.0191
         },
         {
           "symbol": "TSLA",
           "name": "Tesla Inc",
-          "weight": 1.7
+          "weight": 1.696
         },
         {
           "symbol": "LLY",
           "name": "Eli Lilly and Co",
-          "weight": 1.62
+          "weight": 1.6242
         }
       ],
       "updatedAt": "2026-12-14"
     },
     "SPYG": {
-      "yield": 0.43,
+      "yield": 0.53,
       "topHoldings": [
         {
           "symbol": "NVDA",
           "name": "NVIDIA Corp",
-          "weight": 11.16
+          "weight": 11.1582
         },
         {
           "symbol": "MSFT",
           "name": "Microsoft Corp",
-          "weight": 10.93
+          "weight": 10.9346
         },
         {
           "symbol": "AAPL",
           "name": "Apple Inc",
-          "weight": 7.81
+          "weight": 7.8076
         },
         {
           "symbol": "GOOGL",
           "name": "Alphabet Inc Class A",
-          "weight": 5.23
+          "weight": 5.2349
         },
         {
           "symbol": "AVGO",
           "name": "Broadcom Inc",
-          "weight": 4.66
+          "weight": 4.6633
         },
         {
           "symbol": "META",
           "name": "Meta Platforms Inc Class A",
-          "weight": 4.22
+          "weight": 4.222
         },
         {
           "symbol": "GOOG",
           "name": "Alphabet Inc Class C",
-          "weight": 4.19
+          "weight": 4.1918
         },
         {
           "symbol": "AMZN",
           "name": "Amazon.com Inc",
-          "weight": 4.07
+          "weight": 4.0683
         },
         {
           "symbol": "LLY",
           "name": "Eli Lilly and Co",
-          "weight": 3.37
+          "weight": 3.372
         },
         {
           "symbol": "BRK-B",
           "name": "Berkshire Hathaway Inc Class B",
-          "weight": 3.23
+          "weight": 3.2318
         }
       ],
       "updatedAt": "2026-12-14"
     },
     "SPYV": {
-      "yield": 1.35,
+      "yield": 1.66,
       "topHoldings": [
         {
           "symbol": "AAPL",
           "name": "Apple Inc",
-          "weight": 8.54
+          "weight": 8.5422
         },
         {
           "symbol": "AMZN",
           "name": "Amazon.com Inc",
-          "weight": 3.95
+          "weight": 3.9475
         },
         {
           "symbol": "XOM",
           "name": "ExxonMobil Holdings Corp",
-          "weight": 2.2
+          "weight": 2.1962
         },
         {
           "symbol": "WMT",
           "name": "Walmart Inc",
-          "weight": 1.92
+          "weight": 1.9164
         },
         {
           "symbol": "COST",
           "name": "Costco Wholesale Corp",
-          "weight": 1.58
+          "weight": 1.5836
         },
         {
           "symbol": "TSLA",
           "name": "Tesla Inc",
-          "weight": 1.47
+          "weight": 1.4653
         },
         {
           "symbol": "CVX",
           "name": "Chevron Corp",
-          "weight": 1.39
+          "weight": 1.3852
         },
         {
           "symbol": "PG",
           "name": "Procter & Gamble Co",
-          "weight": 1.33
+          "weight": 1.3296
         },
         {
           "symbol": "HD",
           "name": "The Home Depot Inc",
-          "weight": 1.17
+          "weight": 1.1717
         },
         {
           "symbol": "MRK",
@@ -1917,52 +1917,52 @@
         {
           "symbol": "JPM",
           "name": "JPMorgan Chase & Co",
-          "weight": 10.09
+          "weight": 10.0921
         },
         {
           "symbol": "BRK-B",
           "name": "Berkshire Hathaway Inc Class B",
-          "weight": 8.62
+          "weight": 8.6184
         },
         {
           "symbol": "V",
           "name": "Visa Inc Class A",
-          "weight": 7.73
+          "weight": 7.7324
         },
         {
           "symbol": "MA",
           "name": "Mastercard Inc Class A",
-          "weight": 5.83
+          "weight": 5.8304
         },
         {
           "symbol": "BAC",
           "name": "Bank of America Corp",
-          "weight": 3.66
+          "weight": 3.657
         },
         {
           "symbol": "WFC",
           "name": "Wells Fargo & Co",
-          "weight": 2.85
+          "weight": 2.8452
         },
         {
           "symbol": "GS",
           "name": "The Goldman Sachs Group Inc",
-          "weight": 2.78
+          "weight": 2.7782
         },
         {
           "symbol": "MS",
           "name": "Morgan Stanley",
-          "weight": 2.45
+          "weight": 2.4477
         },
         {
           "symbol": "C",
           "name": "Citigroup Inc",
-          "weight": 2.34
+          "weight": 2.3424
         },
         {
           "symbol": "BLK",
           "name": "BlackRock Inc",
-          "weight": 1.9
+          "weight": 1.9034
         }
       ],
       "updatedAt": "2026-12-14"
@@ -1973,52 +1973,52 @@
         {
           "symbol": "AAPL",
           "name": "Apple Inc",
-          "weight": 7.7
+          "weight": 7.6999
         },
         {
           "symbol": "NVDA",
           "name": "NVIDIA Corp",
-          "weight": 7.58
+          "weight": 7.5816
         },
         {
           "symbol": "MSFT",
           "name": "Microsoft Corp",
-          "weight": 5.93
+          "weight": 5.933
         },
         {
           "symbol": "AMZN",
           "name": "Amazon.com Inc",
-          "weight": 3.61
+          "weight": 3.6117
         },
         {
           "symbol": "GOOGL",
           "name": "Alphabet Inc Class A",
-          "weight": 2.52
+          "weight": 2.5173
         },
         {
           "symbol": "AVGO",
           "name": "Broadcom Inc",
-          "weight": 2.37
+          "weight": 2.375
         },
         {
           "symbol": "META",
           "name": "Meta Platforms Inc Class A",
-          "weight": 2.08
+          "weight": 2.0761
         },
         {
           "symbol": "GOOG",
           "name": "Alphabet Inc Class C",
-          "weight": 2.02
+          "weight": 2.0211
         },
         {
           "symbol": "LLY",
           "name": "Eli Lilly and Co",
-          "weight": 1.74
+          "weight": 1.7365
         },
         {
           "symbol": "TSLA",
           "name": "Tesla Inc",
-          "weight": 1.72
+          "weight": 1.725
         }
       ],
       "updatedAt": "2026-12-14"
@@ -2029,52 +2029,52 @@
         {
           "symbol": "AAPL",
           "name": "Apple Inc",
-          "weight": 4.33
+          "weight": 4.332
         },
         {
           "symbol": "NVDA",
           "name": "NVIDIA Corp",
-          "weight": 4.15
+          "weight": 4.1506
         },
         {
           "symbol": "MSFT",
           "name": "Microsoft Corp",
-          "weight": 3.37
+          "weight": 3.3711
         },
         {
           "symbol": "AMZN",
           "name": "Amazon.com Inc",
-          "weight": 2.03
+          "weight": 2.0271
         },
         {
           "symbol": "2330.TW",
           "name": "Taiwan Semiconductor Manufacturing Co Ltd",
-          "weight": 1.51
+          "weight": 1.5076
         },
         {
           "symbol": "GOOGL",
           "name": "Alphabet Inc Class A",
-          "weight": 1.45
+          "weight": 1.4457
         },
         {
           "symbol": "AVGO",
           "name": "Broadcom Inc",
-          "weight": 1.32
+          "weight": 1.3189
         },
         {
           "symbol": "META",
           "name": "Meta Platforms Inc Class A",
-          "weight": 1.18
+          "weight": 1.1753
         },
         {
           "symbol": "GOOG",
           "name": "Alphabet Inc Class C",
-          "weight": 1.12
+          "weight": 1.1216
         },
         {
           "symbol": "TSLA",
           "name": "Tesla Inc",
-          "weight": 1.02
+          "weight": 1.0155
         }
       ],
       "updatedAt": "2026-12-14"
@@ -2085,52 +2085,52 @@
         {
           "symbol": "TTP",
           "name": "TD Canadian Equity Index ETF",
-          "weight": 45.51
+          "weight": 45.5099
         },
         {
           "symbol": "RY",
           "name": "Royal Bank of Canada",
-          "weight": 4.43
+          "weight": 4.4324
         },
         {
           "symbol": "TD",
           "name": "The Toronto-Dominion Bank",
-          "weight": 3.15
+          "weight": 3.1474
         },
         {
           "symbol": "SHOP",
           "name": "Shopify Inc Registered Shs -A- Subord Vtg",
-          "weight": 2.07
+          "weight": 2.0692
         },
         {
           "symbol": "BMO.TO",
           "name": "Bank of Montreal",
-          "weight": 1.91
+          "weight": 1.9123
         },
         {
           "symbol": "ENB.TO",
           "name": "Enbridge Inc",
-          "weight": 1.81
+          "weight": 1.8112
         },
         {
           "symbol": "BNS.TO",
           "name": "Bank of Nova Scotia",
-          "weight": 1.64
+          "weight": 1.6414
         },
         {
           "symbol": "CM.TO",
           "name": "Canadian Imperial Bank of Commerce",
-          "weight": 1.64
+          "weight": 1.6362
         },
         {
           "symbol": "BN",
           "name": "Brookfield Corp Registered Shs -A- Limited Vtg",
-          "weight": 1.43
+          "weight": 1.4306
         },
         {
           "symbol": "CNQ.TO",
           "name": "Canadian Natural Resources Ltd",
-          "weight": 1.24
+          "weight": 1.2361
         }
       ],
       "updatedAt": "2026-12-14"
@@ -2141,52 +2141,52 @@
         {
           "symbol": "TPU",
           "name": "TD U.S. Equity Index ETF",
-          "weight": 42.96
+          "weight": 42.9607
         },
         {
           "symbol": "NVDA",
           "name": "NVIDIA Corp",
-          "weight": 4.09
+          "weight": 4.0905
         },
         {
           "symbol": "AAPL",
           "name": "Apple Inc",
-          "weight": 3.62
+          "weight": 3.6215
         },
         {
           "symbol": "MSFT",
           "name": "Microsoft Corp",
-          "weight": 2.39
+          "weight": 2.3926
         },
         {
           "symbol": "AMZN",
           "name": "Amazon.com Inc",
-          "weight": 2.0
+          "weight": 2.0046
         },
         {
           "symbol": "GOOGL",
           "name": "Alphabet Inc Class A",
-          "weight": 1.82
+          "weight": 1.8191
         },
         {
           "symbol": "GOOG",
           "name": "Alphabet Inc Class C",
-          "weight": 1.57
+          "weight": 1.5666
         },
         {
           "symbol": "AVGO",
           "name": "Broadcom Inc",
-          "weight": 1.54
+          "weight": 1.5359
         },
         {
           "symbol": "TSLA",
           "name": "Tesla Inc",
-          "weight": 1.23
+          "weight": 1.2303
         },
         {
           "symbol": "MU",
           "name": "Micron Technology Inc",
-          "weight": 1.14
+          "weight": 1.1376
         }
       ],
       "updatedAt": "2026-12-14"
@@ -2197,7 +2197,7 @@
         {
           "symbol": "TDB",
           "name": "TD Canadian Aggregate Bond Index ETF",
-          "weight": 99.83
+          "weight": 99.8258
         }
       ],
       "updatedAt": "2026-12-14"
@@ -2208,10 +2208,839 @@
         {
           "symbol": "TPE",
           "name": "TD International Equity Index ETF",
-          "weight": 99.4
+          "weight": 99.4011
+        }
+      ],
+      "updatedAt": "2026-12-14"
+    },
+    "HERO": {
+      "yield": 1.6,
+      "topHoldings": [
+        {
+          "symbol": "9766.T",
+          "name": "Konami Group Corp",
+          "weight": 9.3245
+        },
+        {
+          "symbol": "U",
+          "name": "Unity Software Inc Ordinary Shares",
+          "weight": 7.3912
+        },
+        {
+          "symbol": "7974.T",
+          "name": "Nintendo Co Ltd",
+          "weight": 6.9738
+        },
+        {
+          "symbol": "3659.T",
+          "name": "NEXON Co Ltd",
+          "weight": 6.1755
+        },
+        {
+          "symbol": "RBLX",
+          "name": "Roblox Corp Ordinary Shares - Class A",
+          "weight": 6.1145
+        },
+        {
+          "symbol": "9684.T",
+          "name": "Square Enix Holdings Co Ltd",
+          "weight": 5.9904
+        },
+        {
+          "symbol": "TTWO",
+          "name": "Take-Two Interactive Software Inc",
+          "weight": 5.5887
+        },
+        {
+          "symbol": "9697.T",
+          "name": "Capcom Co Ltd",
+          "weight": 5.4541
+        },
+        {
+          "symbol": "3293.TWO",
+          "name": "International Games System Co Ltd",
+          "weight": 4.8431
+        },
+        {
+          "symbol": "CDR.WA",
+          "name": "CD Projekt Red SA",
+          "weight": 4.5935
+        }
+      ],
+      "updatedAt": "2026-12-14"
+    },
+    "IEFA": {
+      "yield": 3.52,
+      "topHoldings": [
+        {
+          "symbol": "ASML.AS",
+          "name": "ASML Holding NV",
+          "weight": 2.1483
+        },
+        {
+          "symbol": "ROP.SW",
+          "name": "Roche Holding AG Ordinary Shares new",
+          "weight": 1.3987
+        },
+        {
+          "symbol": "HSBA.L",
+          "name": "HSBC Holdings PLC",
+          "weight": 1.1712
+        },
+        {
+          "symbol": "SHEL.L",
+          "name": "Shell PLC",
+          "weight": 1.1526
+        },
+        {
+          "symbol": "NOVN.SW",
+          "name": "Novartis AG Registered Shares",
+          "weight": 1.1365
+        },
+        {
+          "symbol": "AZN.L",
+          "name": "AstraZeneca PLC",
+          "weight": 1.1345
+        },
+        {
+          "symbol": "NESN.SW",
+          "name": "Nestle SA",
+          "weight": 1.1035
+        },
+        {
+          "symbol": "8306.T",
+          "name": "Mitsubishi UFJ Financial Group Inc",
+          "weight": 0.9023
+        },
+        {
+          "symbol": "7203.T",
+          "name": "Toyota Motor Corp",
+          "weight": 0.8421
+        },
+        {
+          "symbol": "SAP.DE",
+          "name": "SAP SE",
+          "weight": 0.8314
+        }
+      ],
+      "updatedAt": "2026-12-14"
+    },
+    "ITOT": {
+      "yield": 1.05,
+      "topHoldings": [
+        {
+          "symbol": "AAPL",
+          "name": "Apple Inc",
+          "weight": 7.2468
+        },
+        {
+          "symbol": "NVDA",
+          "name": "NVIDIA Corp",
+          "weight": 5.1783
+        },
+        {
+          "symbol": "MSFT",
+          "name": "Microsoft Corp",
+          "weight": 5.0746
+        },
+        {
+          "symbol": "AMZN",
+          "name": "Amazon.com Inc",
+          "weight": 3.5624
+        },
+        {
+          "symbol": "GOOGL",
+          "name": "Alphabet Inc Class A",
+          "weight": 2.429
+        },
+        {
+          "symbol": "AVGO",
+          "name": "Broadcom Inc",
+          "weight": 2.1642
+        },
+        {
+          "symbol": "META",
+          "name": "Meta Platforms Inc Class A",
+          "weight": 1.961
+        },
+        {
+          "symbol": "GOOG",
+          "name": "Alphabet Inc Class C",
+          "weight": 1.9454
+        },
+        {
+          "symbol": "TSLA",
+          "name": "Tesla Inc",
+          "weight": 1.6355
+        },
+        {
+          "symbol": "LLY",
+          "name": "Eli Lilly and Co",
+          "weight": 1.5656
+        }
+      ],
+      "updatedAt": "2026-12-14"
+    },
+    "IVV": {
+      "yield": 1.14,
+      "topHoldings": [
+        {
+          "symbol": "AAPL",
+          "name": "Apple Inc",
+          "weight": 8.1503
+        },
+        {
+          "symbol": "NVDA",
+          "name": "NVIDIA Corp",
+          "weight": 5.824
+        },
+        {
+          "symbol": "MSFT",
+          "name": "Microsoft Corp",
+          "weight": 5.7073
+        },
+        {
+          "symbol": "AMZN",
+          "name": "Amazon.com Inc",
+          "weight": 4.0065
+        },
+        {
+          "symbol": "GOOGL",
+          "name": "Alphabet Inc Class A",
+          "weight": 2.7324
+        },
+        {
+          "symbol": "AVGO",
+          "name": "Broadcom Inc",
+          "weight": 2.434
+        },
+        {
+          "symbol": "META",
+          "name": "Meta Platforms Inc Class A",
+          "weight": 2.2037
+        },
+        {
+          "symbol": "GOOG",
+          "name": "Alphabet Inc Class C",
+          "weight": 2.1879
+        },
+        {
+          "symbol": "TSLA",
+          "name": "Tesla Inc",
+          "weight": 1.8395
+        },
+        {
+          "symbol": "LLY",
+          "name": "Eli Lilly and Co",
+          "weight": 1.7601
+        }
+      ],
+      "updatedAt": "2026-12-14"
+    },
+    "IXJ": {
+      "yield": 1.29,
+      "topHoldings": [
+        {
+          "symbol": "LLY",
+          "name": "Eli Lilly and Co",
+          "weight": 11.5067
+        },
+        {
+          "symbol": "JNJ",
+          "name": "Johnson & Johnson",
+          "weight": 6.7345
+        },
+        {
+          "symbol": "ABBV",
+          "name": "AbbVie Inc",
+          "weight": 5.3053
+        },
+        {
+          "symbol": "MRK",
+          "name": "Merck & Co Inc",
+          "weight": 3.9718
+        },
+        {
+          "symbol": "ROP.SW",
+          "name": "Roche Holding AG Ordinary Shares new",
+          "weight": 3.8176
+        },
+        {
+          "symbol": "UNH",
+          "name": "UnitedHealth Group Inc",
+          "weight": 3.6151
+        },
+        {
+          "symbol": "AZN.L",
+          "name": "AstraZeneca PLC",
+          "weight": 3.1754
+        },
+        {
+          "symbol": "NOVN.SW",
+          "name": "Novartis AG Registered Shares",
+          "weight": 3.0995
+        },
+        {
+          "symbol": "TMO",
+          "name": "Thermo Fisher Scientific Inc",
+          "weight": 2.8847
+        },
+        {
+          "symbol": "AMGN",
+          "name": "Amgen Inc",
+          "weight": 2.8603
+        }
+      ],
+      "updatedAt": "2026-12-14"
+    },
+    "MBB": {
+      "yield": 4.44,
+      "topHoldings": [
+        {
+          "symbol": "BISXX",
+          "name": "BlackRock Cash Funds Instl SL Agency",
+          "weight": 5.6805
+        }
+      ],
+      "updatedAt": "2026-12-14"
+    },
+    "TPE.TO": {
+      "yield": 2.22,
+      "topHoldings": [
+        {
+          "symbol": "ASML.AS",
+          "name": "ASML Holding NV",
+          "weight": 2.3607
+        },
+        {
+          "symbol": "ROP.SW",
+          "name": "Roche Holding AG Ordinary Shares new",
+          "weight": 1.5736
+        },
+        {
+          "symbol": "HSBA.L",
+          "name": "HSBC Holdings PLC",
+          "weight": 1.3141
+        },
+        {
+          "symbol": "SHEL.L",
+          "name": "Shell PLC",
+          "weight": 1.2877
+        },
+        {
+          "symbol": "AZN.L",
+          "name": "AstraZeneca PLC",
+          "weight": 1.2648
+        },
+        {
+          "symbol": "NOVN.SW",
+          "name": "Novartis AG Registered Shares",
+          "weight": 1.2629
+        },
+        {
+          "symbol": "NESN.SW",
+          "name": "Nestle SA",
+          "weight": 1.2392
+        },
+        {
+          "symbol": "8306.T",
+          "name": "Mitsubishi UFJ Financial Group Inc",
+          "weight": 1.0736
+        },
+        {
+          "symbol": "SAP.DE",
+          "name": "SAP SE",
+          "weight": 1.0011
+        },
+        {
+          "symbol": "SIE.DE",
+          "name": "Siemens AG",
+          "weight": 0.9233
+        }
+      ],
+      "updatedAt": "2026-12-14"
+    },
+    "TPU.TO": {
+      "yield": 0.83,
+      "topHoldings": [
+        {
+          "symbol": "AAPL",
+          "name": "Apple Inc",
+          "weight": 7.9727
+        },
+        {
+          "symbol": "MSFT",
+          "name": "Microsoft Corp",
+          "weight": 5.5953
+        },
+        {
+          "symbol": "NVDA",
+          "name": "NVIDIA Corp",
+          "weight": 5.5372
+        },
+        {
+          "symbol": "AMZN",
+          "name": "Amazon.com Inc",
+          "weight": 3.9087
+        },
+        {
+          "symbol": "GOOGL",
+          "name": "Alphabet Inc Class A",
+          "weight": 2.691
+        },
+        {
+          "symbol": "AVGO",
+          "name": "Broadcom Inc",
+          "weight": 2.3786
+        },
+        {
+          "symbol": "GOOG",
+          "name": "Alphabet Inc Class C",
+          "weight": 2.3542
+        },
+        {
+          "symbol": "META",
+          "name": "Meta Platforms Inc Class A",
+          "weight": 2.1881
+        },
+        {
+          "symbol": "TSLA",
+          "name": "Tesla Inc",
+          "weight": 2.1081
+        },
+        {
+          "symbol": "LLY",
+          "name": "Eli Lilly and Co",
+          "weight": 1.8402
+        }
+      ],
+      "updatedAt": "2026-12-14"
+    },
+    "TTP.TO": {
+      "yield": 1.9,
+      "topHoldings": [
+        {
+          "symbol": "RY",
+          "name": "Royal Bank of Canada",
+          "weight": 7.4923
+        },
+        {
+          "symbol": "TD",
+          "name": "The Toronto-Dominion Bank",
+          "weight": 5.4645
+        },
+        {
+          "symbol": "SHOP",
+          "name": "Shopify Inc Registered Shs -A- Subord Vtg",
+          "weight": 4.5752
+        },
+        {
+          "symbol": "BMO.TO",
+          "name": "Bank of Montreal",
+          "weight": 3.1605
+        },
+        {
+          "symbol": "ENB.TO",
+          "name": "Enbridge Inc",
+          "weight": 3.0381
+        },
+        {
+          "symbol": "BNS.TO",
+          "name": "Bank of Nova Scotia",
+          "weight": 2.9846
+        },
+        {
+          "symbol": "CM.TO",
+          "name": "Canadian Imperial Bank of Commerce",
+          "weight": 2.7263
+        },
+        {
+          "symbol": "CNQ.TO",
+          "name": "Canadian Natural Resources Ltd",
+          "weight": 2.7144
+        },
+        {
+          "symbol": "BN",
+          "name": "Brookfield Corp Registered Shs -A- Limited Vtg",
+          "weight": 2.6209
+        },
+        {
+          "symbol": "AEM.TO",
+          "name": "Agnico Eagle Mines Ltd",
+          "weight": 2.4867
+        }
+      ],
+      "updatedAt": "2026-12-14"
+    },
+    "USIG": {
+      "yield": 4.95,
+      "topHoldings": [
+        {
+          "symbol": "XTSLA",
+          "name": "BlackRock Cash Funds Treasury SL Agency",
+          "weight": 0.186
+        }
+      ],
+      "updatedAt": "2026-12-14"
+    },
+    "VCN.TO": {
+      "yield": 2.07,
+      "topHoldings": [
+        {
+          "symbol": "RY",
+          "name": "Royal Bank of Canada",
+          "weight": 7.9229
+        },
+        {
+          "symbol": "TD",
+          "name": "The Toronto-Dominion Bank",
+          "weight": 5.7132
+        },
+        {
+          "symbol": "SHOP",
+          "name": "Shopify Inc Registered Shs -A- Subord Vtg",
+          "weight": 5.385
+        },
+        {
+          "symbol": "BMO.TO",
+          "name": "Bank of Montreal",
+          "weight": 3.3724
+        },
+        {
+          "symbol": "BNS.TO",
+          "name": "Bank of Nova Scotia",
+          "weight": 3.2218
+        },
+        {
+          "symbol": "CNQ.TO",
+          "name": "Canadian Natural Resources Ltd",
+          "weight": 3.1935
+        },
+        {
+          "symbol": "ENB.TO",
+          "name": "Enbridge Inc",
+          "weight": 3.0626
+        },
+        {
+          "symbol": "CM.TO",
+          "name": "Canadian Imperial Bank of Commerce",
+          "weight": 2.9868
+        },
+        {
+          "symbol": "SU.TO",
+          "name": "Suncor Energy Inc",
+          "weight": 2.6331
+        },
+        {
+          "symbol": "AEM.TO",
+          "name": "Agnico Eagle Mines Ltd",
+          "weight": 2.3437
+        }
+      ],
+      "updatedAt": "2026-12-14"
+    },
+    "VEA": {
+      "yield": 2.54,
+      "topHoldings": [
+        {
+          "symbol": "005930.KQ",
+          "name": "Samsung Electronics Co Ltd",
+          "weight": 2.3819
+        },
+        {
+          "symbol": "ASML.AS",
+          "name": "ASML Holding NV",
+          "weight": 1.9155
+        },
+        {
+          "symbol": "000660.KQ",
+          "name": "SK hynix Inc",
+          "weight": 1.8415
+        },
+        {
+          "symbol": "ROP.SW",
+          "name": "Roche Holding AG Ordinary Shares new",
+          "weight": 1.0846
+        },
+        {
+          "symbol": "SHEL.L",
+          "name": "Shell PLC",
+          "weight": 0.9969
+        },
+        {
+          "symbol": "NOVN.SW",
+          "name": "Novartis AG Registered Shares",
+          "weight": 0.9491
+        },
+        {
+          "symbol": "HSBA.L",
+          "name": "HSBC Holdings PLC",
+          "weight": 0.9258
+        },
+        {
+          "symbol": "RY",
+          "name": "Royal Bank of Canada",
+          "weight": 0.8975
+        },
+        {
+          "symbol": "AZN.L",
+          "name": "AstraZeneca PLC",
+          "weight": 0.8815
+        },
+        {
+          "symbol": "NESN.SW",
+          "name": "Nestle SA",
+          "weight": 0.8332
+        }
+      ],
+      "updatedAt": "2026-12-14"
+    },
+    "VIU.TO": {
+      "yield": 2.32,
+      "topHoldings": [
+        {
+          "symbol": "005930.KQ",
+          "name": "Samsung Electronics Co Ltd",
+          "weight": 2.7742
+        },
+        {
+          "symbol": "000660.KQ",
+          "name": "SK hynix Inc",
+          "weight": 2.1727
+        },
+        {
+          "symbol": "ASML.AS",
+          "name": "ASML Holding NV",
+          "weight": 2.1688
+        },
+        {
+          "symbol": "ROP.SW",
+          "name": "Roche Holding AG Ordinary Shares new",
+          "weight": 1.2283
+        },
+        {
+          "symbol": "SHEL.L",
+          "name": "Shell PLC",
+          "weight": 1.1251
+        },
+        {
+          "symbol": "NOVN.SW",
+          "name": "Novartis AG Registered Shares",
+          "weight": 1.0805
+        },
+        {
+          "symbol": "HSBA.L",
+          "name": "HSBC Holdings PLC",
+          "weight": 1.046
+        },
+        {
+          "symbol": "AZN.L",
+          "name": "AstraZeneca PLC",
+          "weight": 0.9995
+        },
+        {
+          "symbol": "NESN.SW",
+          "name": "Nestle SA",
+          "weight": 0.9438
+        },
+        {
+          "symbol": "8306.T",
+          "name": "Mitsubishi UFJ Financial Group Inc",
+          "weight": 0.8488
+        }
+      ],
+      "updatedAt": "2026-12-14"
+    },
+    "VUN.TO": {
+      "yield": 0.79,
+      "topHoldings": [
+        {
+          "symbol": "VTI",
+          "name": "Vanguard MStar Total Stk Mkt ETF",
+          "weight": 100.0
+        }
+      ],
+      "updatedAt": "2026-12-14"
+    },
+    "VWO": {
+      "yield": 2.21,
+      "topHoldings": [
+        {
+          "symbol": "2330.TW",
+          "name": "Taiwan Semiconductor Manufacturing Co Ltd",
+          "weight": 15.3261
+        },
+        {
+          "symbol": "0700.HK",
+          "name": "Tencent Holdings Ltd",
+          "weight": 2.7
+        },
+        {
+          "symbol": "9988.HK",
+          "name": "Alibaba Group Holding Ltd Ordinary Shares",
+          "weight": 2.0524
+        },
+        {
+          "symbol": "2454.TW",
+          "name": "MediaTek Inc",
+          "weight": 1.5271
+        },
+        {
+          "symbol": "00939",
+          "name": "China Construction Bank Corp Class H",
+          "weight": 1.0207
+        },
+        {
+          "symbol": "2317.TW",
+          "name": "Hon Hai Precision Industry Co Ltd",
+          "weight": 0.8
+        },
+        {
+          "symbol": "HDFCBANK.NS",
+          "name": "HDFC Bank Ltd",
+          "weight": 0.7391
+        },
+        {
+          "symbol": "RELIANCE.NS",
+          "name": "Reliance Industries Ltd",
+          "weight": 0.7298
+        },
+        {
+          "symbol": "01398",
+          "name": "Industrial And Commercial Bank Of China Ltd Class H",
+          "weight": 0.7145
+        },
+        {
+          "symbol": "ICICIBANK.NS",
+          "name": "ICICI Bank Ltd",
+          "weight": 0.6927
+        }
+      ],
+      "updatedAt": "2026-12-14"
+    },
+    "XEC.TO": {
+      "yield": 1.73,
+      "topHoldings": [
+        {
+          "symbol": "2330.TW",
+          "name": "Taiwan Semiconductor Manufacturing Co Ltd",
+          "weight": 13.434
+        },
+        {
+          "symbol": "005930.KQ",
+          "name": "Samsung Electronics Co Ltd",
+          "weight": 5.3336
+        },
+        {
+          "symbol": "000660.KQ",
+          "name": "SK hynix Inc",
+          "weight": 4.1226
+        },
+        {
+          "symbol": "0700.HK",
+          "name": "Tencent Holdings Ltd",
+          "weight": 2.2192
+        },
+        {
+          "symbol": "9988.HK",
+          "name": "Alibaba Group Holding Ltd Ordinary Shares",
+          "weight": 1.5583
+        },
+        {
+          "symbol": "2454.TW",
+          "name": "MediaTek Inc",
+          "weight": 1.3807
+        },
+        {
+          "symbol": "IEMG",
+          "name": "iShares Core MSCI Emerging Markets ETF",
+          "weight": 1.1255
+        },
+        {
+          "symbol": "00939",
+          "name": "China Construction Bank Corp Class H",
+          "weight": 0.8614
+        },
+        {
+          "symbol": "HDFCBANK.NS",
+          "name": "HDFC Bank Ltd",
+          "weight": 0.8507
+        },
+        {
+          "symbol": "ICICIBANK.NS",
+          "name": "ICICI Bank Ltd",
+          "weight": 0.7638
+        }
+      ],
+      "updatedAt": "2026-12-14"
+    },
+    "XIC.TO": {
+      "yield": 2.02,
+      "topHoldings": [
+        {
+          "symbol": "RY",
+          "name": "Royal Bank of Canada",
+          "weight": 7.4801
+        },
+        {
+          "symbol": "TD",
+          "name": "The Toronto-Dominion Bank",
+          "weight": 5.471
+        },
+        {
+          "symbol": "SHOP",
+          "name": "Shopify Inc Registered Shs -A- Subord Vtg",
+          "weight": 4.7561
+        },
+        {
+          "symbol": "BMO.TO",
+          "name": "Bank of Montreal",
+          "weight": 3.1929
+        },
+        {
+          "symbol": "ENB.TO",
+          "name": "Enbridge Inc",
+          "weight": 3.0331
+        },
+        {
+          "symbol": "BNS.TO",
+          "name": "Bank of Nova Scotia",
+          "weight": 2.9577
+        },
+        {
+          "symbol": "CNQ.TO",
+          "name": "Canadian Natural Resources Ltd",
+          "weight": 2.7804
+        },
+        {
+          "symbol": "CM.TO",
+          "name": "Canadian Imperial Bank of Commerce",
+          "weight": 2.7284
+        },
+        {
+          "symbol": "BN",
+          "name": "Brookfield Corp Registered Shs -A- Limited Vtg",
+          "weight": 2.6051
+        },
+        {
+          "symbol": "AEM.TO",
+          "name": "Agnico Eagle Mines Ltd",
+          "weight": 2.4711
+        }
+      ],
+      "updatedAt": "2026-12-14"
+    },
+    "XTOT.TO": {
+      "yield": 0.85,
+      "topHoldings": [
+        {
+          "symbol": "ITOT",
+          "name": "iShares Core S&P Total US Stock Mkt ETF",
+          "weight": 99.9275
         }
       ],
       "updatedAt": "2026-12-14"
     }
-  }
+  },
+  "lastUpdated": "2026-12-14T19:14:04.324593+00:00"
 }
