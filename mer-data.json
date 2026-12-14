@@ -190,7 +190,7 @@
       "updatedAt": "2026-12-14"
     },
     "XQQ.TO": {
-      "yield": 0.24,
+      "yield": 24.0,
       "topHoldings": [
         {
           "symbol": "AAPL",
@@ -302,7 +302,7 @@
       "updatedAt": "2026-12-14"
     },
     "XSP.TO": {
-      "yield": 1.17,
+      "yield": 0.7,
       "topHoldings": [
         {
           "symbol": "IVV",
@@ -400,7 +400,7 @@
       "updatedAt": "2026-12-14"
     },
     "CAGE.TO": {
-      "yield": 0,
+      "yield": 0.0,
       "topHoldings": [
         {
           "symbol": "CAUS",
@@ -441,7 +441,7 @@
       "updatedAt": "2026-12-14"
     },
     "EDGE.TO": {
-      "yield": 0.25,
+      "yield": 25.0,
       "topHoldings": [
         {
           "symbol": "HERO",
@@ -877,12 +877,12 @@
       "updatedAt": "2026-12-14"
     },
     "ZUAG.F": {
-      "yield": 0,
+      "yield": 2.86,
       "topHoldings": [
         {
-          "symbol": "BISXX",
-          "name": "BlackRock Cash Funds Instl SL Agency",
-          "weight": 3.04
+          "symbol": "MBB",
+          "name": "iShares MBS ETF",
+          "weight": 25.15
         }
       ],
       "updatedAt": "2026-12-14"
@@ -1123,7 +1123,7 @@
       "updatedAt": "2026-12-14"
     },
     "EWS": {
-      "yield": 4.16,
+      "yield": 2.33,
       "topHoldings": [
         {
           "symbol": "O39.SI",
@@ -1179,7 +1179,7 @@
       "updatedAt": "2026-12-14"
     },
     "EWU": {
-      "yield": 3.22,
+      "yield": 1.94,
       "topHoldings": [
         {
           "symbol": "HSBA.L",
@@ -1235,7 +1235,7 @@
       "updatedAt": "2026-12-14"
     },
     "EWY": {
-      "yield": 1.4,
+      "yield": 0.44,
       "topHoldings": [
         {
           "symbol": "000660.KQ",
@@ -1291,7 +1291,7 @@
       "updatedAt": "2026-12-14"
     },
     "FLIN": {
-      "yield": 0.4,
+      "yield": 40.0,
       "topHoldings": [
         {
           "symbol": "HDFCBANK.NS",
@@ -1347,7 +1347,7 @@
       "updatedAt": "2026-12-14"
     },
     "ICF": {
-      "yield": 2.6,
+      "yield": 1.76,
       "topHoldings": [
         {
           "symbol": "WELL",
@@ -1968,7 +1968,7 @@
       "updatedAt": "2026-12-14"
     },
     "VOO": {
-      "yield": 1.1,
+      "yield": 0.84,
       "topHoldings": [
         {
           "symbol": "AAPL",
