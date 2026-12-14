@@ -12,10 +12,10 @@ PROTECTED_PREFIXES = ("05089", "28749")
 # Map non-standard tickers to Yahoo Finance symbols (TSX hyphenated class & Canadian mutual fund .CF suffix)
 YAHOO_TICKER_MAP = {
     "ZUAG.F": "ZUAG-F.TO",
-    "TDB900": "TDB900.CF",
-    "TDB902": "TDB902.CF",
-    "TDB909": "TDB909.CF",
-    "TDB911": "TDB911.CF",
+    "TDB900": "0P000071WA.TO",
+    "TDB902": "0P000071W8.TO",
+    "TDB909": "0P000071B1.TO",
+    "TDB911": "0P000071AX.TO",
 }
 
 
