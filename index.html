@@ -128,6 +128,12 @@
       "VT":      0.07
     };
 
+    // Match by Wealthica security._id (for symbol-less group funds)
+    var SECURITY_ID_MER = {
+      "59545931bcedf20007272f7b": 0.46 // BLK LP Index 2040 Fund
+    };
+
+    // Match by uppercase substring in security.name or security.aliases
     var NAME_MER_RULES = [
       { match: "BLK LP INDEX 2040", mer: 0.46 },
       { match: "BLK LP INDEX 2050", mer: 0.46 },
@@ -163,11 +169,18 @@
       return String(val || "").replace(/\s+/g, " ").toUpperCase().trim();
     }
 
-    // Accepts the entire position object so it checks both pos.security and top-level pos fields
-    function lookupMer(pos) {
-      var sec = pos.security || {};
-      var sym = cleanStr(sec.symbol || pos.symbol);
-      var exCode = cleanStr(sec.exchange_code || pos.exchange_code);
+    function lookupMer(posOrSec) {
+      if (!posOrSec) return { mer: 0, status: "unknown" };
+      var sec = posOrSec.security ? posOrSec.security : posOrSec;
+
+      // 0. Exact Wealthica security._id match
+      var secId = String(sec._id || sec.id || "").trim();
+      if (secId && (secId in SECURITY_ID_MER)) {
+        return { mer: SECURITY_ID_MER[secId], status: "etf" };
+      }
+
+      var sym = cleanStr(sec.symbol || posOrSec.symbol);
+      var exCode = cleanStr(sec.exchange_code || posOrSec.exchange_code);
       var withSuffix = exCode ? sym + "." + exCode : sym;
       var alnumSym = sym.replace(/[^A-Z0-9]/g, "");
 
@@ -181,12 +194,12 @@
         return { mer: 0, status: "stock" };
       }
 
-      // 3. Name / alias / symbol substring fallback
+      // 3. Name / alias substring fallback
       var candidates = [
         sec.name,
-        pos.name,
+        posOrSec.name,
         sec.symbol,
-        pos.symbol
+        posOrSec.symbol
       ].concat(sec.aliases || []);
 
       for (var i = 0; i < candidates.length; i++) {
