@@ -5,7 +5,6 @@ const DATA_PATH = path.resolve("mer-data.json");
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
-// Verified BlackRock / iShares product paths
 const ISHARES_FUNDS = {
   // Canada
   "XEQT.TO": { region: "ca", path: "309480/ishares-core-equity-etf-portfolio", file: "XEQT" },
@@ -17,10 +16,8 @@ const ISHARES_FUNDS = {
   "XRE.TO":  { region: "ca", path: "239843/ishares-sptsx-capped-reit-index-etf", file: "XRE" },
   "XST.TO":  { region: "ca", path: "239838/ishares-sptsx-capped-consumer-staples-index-etf", file: "XST" },
 
-  // Underlying wrappers for XEQT / XGRO / XHC / XSP
+  // Underlying wrappers
   "XIC":     { region: "ca", path: "239837/ishares-sptsx-capped-composite-index-etf", file: "XIC" },
-  "XTOT":    { region: "ca", path: "343898/ishares-core-s-p-total-u-s-stock-market-index-etf", file: "XTOT" },
-  "XUU":     { region: "ca", path: "272104/ishares-core-sp-us-total-market-index-etf", file: "XUU" },
   "XEC":     { region: "ca", path: "251423/ishares-msci-emerging-markets-imi-index-etf", file: "XEC" },
   "ITOT":    { region: "us", path: "239724/ishares-core-sp-total-us-stock-market-etf", file: "ITOT" },
   "IVV":     { region: "us", path: "239726/ishares-core-sp-500-etf", file: "IVV" },
@@ -42,10 +39,10 @@ const ISHARES_FUNDS = {
   "EWY":     { region: "us", path: "239681/ishares-msci-south-korea-etf", file: "EWY" }
 };
 
+// Map XTOT (US Total Market wrapper inside XEQT) to ITOT (same S&P Total US Market portfolio)
 const WRAPPER_SYMBOL_MAP = {
   XIC: "XIC",
-  XTOT: "XTOT",
-  XUU: "XUU",
+  XTOT: "ITOT",
   XEF: "XEF.TO",
   XEC: "XEC",
   ITOT: "ITOT",
@@ -54,14 +51,14 @@ const WRAPPER_SYMBOL_MAP = {
 };
 
 const VANGUARD_FUNDS = {
-  "VEQT.TO": { region: "ca", fundId: "9692", ticker: "VEQT" },
-  "VGRO.TO": { region: "ca", fundId: "9579", ticker: "VGRO" },
-  "VDU.TO":  { region: "ca", fundId: "9558", ticker: "VDU" },
-  "VEE.TO":  { region: "ca", fundId: "9556", ticker: "VEE" },
-  "VVL.TO":  { region: "ca", fundId: "9795", ticker: "VVL" },
-  "VOO":     { region: "us", portId: "0968", ticker: "VOO" },
-  "VT":      { region: "us", portId: "3141", ticker: "VT" },
-  "VFH":     { region: "us", portId: "0954", ticker: "VFH" }
+  "VEQT.TO": { region: "ca", portId: "9692", ticker: "veqt" },
+  "VGRO.TO": { region: "ca", portId: "9579", ticker: "vgro" },
+  "VDU.TO":  { region: "ca", portId: "9558", ticker: "vdu" },
+  "VEE.TO":  { region: "ca", portId: "9556", ticker: "vee" },
+  "VVL.TO":  { region: "ca", portId: "9795", ticker: "vvl" },
+  "VOO":     { region: "us", portId: "0968", ticker: "voo" },
+  "VT":      { region: "us", portId: "3141", ticker: "vt" },
+  "VFH":     { region: "us", portId: "0954", ticker: "vfh" }
 };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -91,35 +88,45 @@ function parseCsvLine(line) {
   return out;
 }
 
+async function resolveIsharesCsvUrl(cfg) {
+  if (cfg.region === "ca") {
+    return `https://www.blackrock.com/ca/investors/en/products/${cfg.path}/1464253357814.ajax?fileType=csv&fileName=${cfg.file}_holdings&dataType=fund`;
+  }
+  // For US iShares, bypass the investor role gate with switchLocale=y & discover exact .ajax link
+  const pageUrl = `https://www.blackrock.com/us/individual/products/${cfg.path}?switchLocale=y&siteEntryPassthrough=true`;
+  const pageRes = await fetch(pageUrl, { headers: { "User-Agent": UA } });
+  if (!pageRes.ok) throw new Error(`HTTP ${pageRes.status} on product page ${pageUrl}`);
+  const html = await pageRes.text();
+  const match = html.match(/href="([^"]+\.ajax\?fileType=csv[^"]+)"/i);
+  if (match?.[1]) {
+    const rel = match[1].replace(/&amp;/g, "&");
+    return `https://www.blackrock.com${rel}&switchLocale=y&siteEntryPassthrough=true`;
+  }
+  return `https://www.blackrock.com/us/individual/products/${cfg.path}/1464253357814.ajax?fileType=csv&fileName=${cfg.file}_holdings&dataType=fund&switchLocale=y&siteEntryPassthrough=true`;
+}
+
 async function fetchIsharesRaw(key, limit = 25) {
   if (cache.has(`blk:${key}`)) return cache.get(`blk:${key}`);
   const cfg = ISHARES_FUNDS[key];
   if (!cfg) return null;
 
-  const base =
-    cfg.region === "ca"
-      ? `https://www.blackrock.com/ca/investors/en/products/${cfg.path}/1464253357814.ajax`
-      : `https://www.blackrock.com/us/individual/products/${cfg.path}/1464253357814.ajax`;
-  const url = `${base}?fileType=csv&fileName=${cfg.file}_holdings&dataType=fund`;
-
+  const url = await resolveIsharesCsvUrl(cfg);
   const res = await fetch(url, {
     headers: { "User-Agent": UA, Accept: "text/csv,text/plain,*/*" }
   });
   if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
 
-  // Strip UTF-8 BOM so header matching works on US iShares CSVs
   const text = (await res.text()).replace(/^\uFEFF/, "");
-  const lines = text.split(/\r?\n/);
+  if (text.trim().startsWith("<!DOCTYPE") || text.trim().startsWith("<html")) {
+    throw new Error(`Received HTML splash page instead of CSV for ${key}`);
+  }
 
+  const lines = text.split(/\r?\n/);
   const headerIdx = lines.findIndex((l) => {
     const clean = l.replace(/^\uFEFF/, "").trim();
     return /^"?(Ticker|Name|Issuer Ticker)"?,/i.test(clean) && /weight/i.test(clean);
   });
-
-  if (headerIdx === -1) {
-    console.warn(`[DEBUG] ${key} CSV first 12 lines:\n${lines.slice(0, 12).join("\n")}`);
-    return null;
-  }
+  if (headerIdx === -1) return null;
 
   const headers = parseCsvLine(lines[headerIdx]).map((h) => h.toLowerCase());
   const tickerCol = headers.findIndex((h) => h === "ticker" || h === "issuer ticker");
@@ -167,18 +174,13 @@ async function getIsharesTop10(ticker, depth = 0) {
     }));
   }
 
-  // Recursively expand wrapper ETFs; if a child fails, fall back to the wrapper itself
   const combined = new Map();
   for (const item of raw) {
     const childKey = WRAPPER_SYMBOL_MAP[item.symbol];
     if (childKey) {
       try {
         await sleep(250);
-        // Use ITOT as fallback proxy if XTOT URL changes
-        const childHoldings =
-          (await fetchIsharesRaw(childKey, 20)) ||
-          (childKey === "XTOT" ? await fetchIsharesRaw("ITOT", 20) : null);
-
+        const childHoldings = await fetchIsharesRaw(childKey, 20);
         if (childHoldings && childHoldings.length > 0) {
           for (const ch of childHoldings) {
             const k = ch.symbol || ch.name;
@@ -190,10 +192,9 @@ async function getIsharesTop10(ticker, depth = 0) {
           continue;
         }
       } catch (e) {
-        console.warn(`[WARN] Wrapper ${childKey} expansion skipped (${e.message}), keeping wrapper weight`);
+        console.warn(`[WARN] Wrapper ${childKey} expansion skipped (${e.message})`);
       }
     }
-
     const k = item.symbol || item.name;
     const prev = combined.get(k) || { symbol: item.symbol, name: item.name, weight: 0 };
     prev.weight += item.weight;
@@ -211,66 +212,40 @@ async function getIsharesTop10(ticker, depth = 0) {
 }
 
 async function getVanguardCanadaTop10(vCfg) {
-  const candidates = [
-    `https://www.vanguard.ca/api/investments/product-details/fund/${vCfg.fundId}/holdings`,
-    `https://www.vanguard.ca/content/mvc/investments/product-details/fund/${vCfg.fundId}/holdings.json`
-  ];
+  const url = `https://api.vanguard.com/rs/gre/gra/1.7.0/datasets/caw-urd-product-port-hold.jsonp?vars=portId:${vCfg.portId},issueType:S`;
+  const res = await fetch(url, {
+    headers: { "User-Agent": UA, Referer: "https://www.vanguard.ca/" }
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status} for Vanguard CA ${vCfg.ticker}`);
+  const rawText = await res.text();
+  const jsonStr = rawText.replace(/^[^{]*\(/, "").replace(/\);?\s*$/, "");
+  const json = JSON.parse(jsonStr);
 
-  for (const url of candidates) {
-    try {
-      const res = await fetch(url, {
-        headers: {
-          "User-Agent": UA,
-          Accept: "application/json, text/plain, */*",
-          Referer: `https://www.vanguard.ca/en/product/etf/equity/${vCfg.fundId}/`
-        }
-      });
-      if (!res.ok) continue;
-      const json = await res.json();
-      const list =
-        json?.holdings ||
-        json?.data?.holdings ||
-        json?.equityHoldings ||
-        json?.fund?.holdings ||
-        (Array.isArray(json) ? json : []);
-
-      const parsed = list
-        .map((h) => ({
-          symbol: (h.ticker || h.symbol || h.sedol || h.name || "").trim(),
-          name: (h.name || h.holdingName || h.securityName || "").trim(),
-          weight: Number(
-            parseFloat(h.marketValuePercentage ?? h.weight ?? h.percentOfFund ?? 0).toFixed(2)
-          )
-        }))
-        .filter((h) => h.name && h.weight > 0)
-        .slice(0, 10);
-
-      if (parsed.length > 0) return parsed;
-    } catch {
-      // try next candidate
-    }
-  }
-  throw new Error(`No Vanguard CA endpoint matched for ${vCfg.ticker} (${vCfg.fundId})`);
+  const list = json?.fund?.entity || json?.holdings || json?.data || [];
+  return list
+    .map((h) => ({
+      symbol: (h.ticker || h.symbol || h.sedol || "").trim(),
+      name: (h.longName || h.shortName || h.name || "").trim(),
+      weight: Number(parseFloat(h.percentWeight ?? h.marketValuePercentage ?? h.weight ?? 0).toFixed(2))
+    }))
+    .filter((h) => h.name && h.weight > 0)
+    .slice(0, 10);
 }
 
 async function getVanguardUsTop10(vCfg) {
+  // Lowercase ticker in path is required on investor.vanguard.com
   const url = `https://investor.vanguard.com/investment-products/etfs/profile/api/${vCfg.ticker}/portfolio-holding/stock`;
   const res = await fetch(url, {
     headers: {
       "User-Agent": UA,
       Accept: "application/json, text/plain, */*",
-      Referer: `https://investor.vanguard.com/investment-products/etfs/profile/${vCfg.ticker.toLowerCase()}`
+      Referer: `https://investor.vanguard.com/investment-products/etfs/profile/${vCfg.ticker}`
     }
   });
   if (!res.ok) throw new Error(`HTTP ${res.status} for Vanguard US ${vCfg.ticker}`);
   const json = await res.json();
 
-  const list =
-    json?.fund?.entity ||
-    json?.holdings ||
-    json?.data ||
-    (Array.isArray(json) ? json : []);
-
+  const list = json?.fund?.entity || json?.holdings || json?.data || [];
   return list
     .map((h) => ({
       symbol: (h.ticker || h.symbol || "").trim(),
