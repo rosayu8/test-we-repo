@@ -4,12 +4,7 @@
   <meta charset="utf-8" />
   <meta http-equiv="Content-type" content="text/html; charset=utf-8" />
   <title>Portfolio MER & Fee Analyzer</title>
-  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@wealthica/wealthica.js@1.0.11/dist/addon.min.js"></script>
-  <script type="text/javascript">
-    if (typeof window.Addon === "undefined") {
-      document.write('<script src="https://unpkg.com/@wealthica/wealthica.js@1.0.11/dist/addon.min.js"><\/script>');
-    }
-  </script>
+  <script type="text/javascript" src="https://unpkg.com/@wealthica/wealthica.js@1.0.11/dist/addon.min.js"></script>
   <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
   <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/underscore.js/1.9.1/underscore-min.js"></script>
   <style>
@@ -320,4 +315,570 @@
       if (/\b(ETF|MUTUAL|FUND|TRUST|POOLED|INDEX)\b/.test(secType)) return true;
       if (/\b(EQUITY|STOCK|SHARE|COMMON|ADR|CASH|CURRENCY)\b/.test(secType)) return false;
 
-      var
+      var fullName = cleanStr((sec.name || "") + " " + (posOrSec.name || ""));
+      return /\b(ETF|INDEX|FUND|PORTFOLIO|SERIES|POOLED|MUTUAL|TRUST|UNIT)\b/.test(fullName);
+    }
+
+    function lookupMer(posOrSec) {
+      if (!posOrSec) return { mer: 0, status: "stock", yieldPct: 0, topHoldings: [] };
+      var sec = posOrSec.security ? posOrSec.security : posOrSec;
+
+      var sym = cleanStr(sec.symbol || posOrSec.symbol);
+      var exCode = cleanStr(sec.exchange_code || posOrSec.exchange_code);
+      var withSuffix = exCode ? sym + "." + exCode : sym;
+      var alnumSym = sym.replace(/[^A-Z0-9]/g, "");
+
+      var details =
+        (sym && NORMALIZED_DETAILS[withSuffix]) ||
+        (sym && NORMALIZED_DETAILS[sym]) ||
+        (alnumSym && NORMALIZED_DETAILS[alnumSym]) ||
+        null;
+      var yieldPct = details && typeof details.yield === "number" ? details.yield : 0;
+      var topHoldings = details && Array.isArray(details.topHoldings) ? details.topHoldings : [];
+
+      var secId = String(sec._id || sec.id || "").trim();
+      if (secId && (secId in SECURITY_ID_MER)) {
+        return { mer: SECURITY_ID_MER[secId], status: "etf", yieldPct: yieldPct, topHoldings: topHoldings };
+      }
+
+      if (sym && (withSuffix in NORMALIZED_MER)) {
+        return { mer: NORMALIZED_MER[withSuffix], status: "etf", yieldPct: yieldPct, topHoldings: topHoldings };
+      }
+      if (sym && (sym in NORMALIZED_MER)) {
+        return { mer: NORMALIZED_MER[sym], status: "etf", yieldPct: yieldPct, topHoldings: topHoldings };
+      }
+      if (alnumSym && (alnumSym in NORMALIZED_MER)) {
+        return { mer: NORMALIZED_MER[alnumSym], status: "etf", yieldPct: yieldPct, topHoldings: topHoldings };
+      }
+
+      var candidates = [sec.name, posOrSec.name, sec.symbol, posOrSec.symbol].concat(sec.aliases || []);
+      for (var i = 0; i < candidates.length; i++) {
+        var upperName = cleanStr(candidates[i]);
+        if (!upperName) continue;
+        for (var j = 0; j < NAME_MER_RULES.length; j++) {
+          if (upperName.indexOf(NAME_MER_RULES[j].match) !== -1) {
+            return { mer: NAME_MER_RULES[j].mer, status: "etf", yieldPct: yieldPct, topHoldings: topHoldings };
+          }
+        }
+      }
+
+      if (looksLikeFund(sec, posOrSec)) {
+        return { mer: 0, status: "unknown", yieldPct: yieldPct, topHoldings: topHoldings };
+      }
+      return { mer: 0, status: "stock", yieldPct: yieldPct, topHoldings: topHoldings };
+    }
+
+    function fmtMoney(val, curr) {
+      return new Intl.NumberFormat("en-CA", {
+        style: "currency",
+        currency: (curr || "CAD").toUpperCase()
+      }).format(val);
+    }
+
+    function buildInstitutionMap(institutions) {
+      var map = {};
+      (institutions || []).forEach(function (inst) {
+        var id = String(inst._id || inst.id || "");
+        if (!id) return;
+        var acctMap = {};
+        (inst.investments || []).forEach(function (inv) {
+          var invId = String(inv._id || inv.id || "");
+          if (invId) {
+            acctMap[invId] = {
+              name: inv.name || "",
+              type: inv.type || ""
+            };
+          }
+        });
+        map[id] = {
+          name: inst.name || inst.type || id,
+          accounts: acctMap
+        };
+      });
+      return map;
+    }
+
+    function classifyAccount(inv, instEntry) {
+      var rawId = String(inv.investment || "");
+      var parts = rawId.split(":");
+      var slugPart = (parts[0] || "").toLowerCase();
+      var codePart = (parts[1] || "").toLowerCase();
+
+      var meta = (instEntry && instEntry.accounts && instEntry.accounts[rawId]) || {};
+      var metaName = (meta.name || "").toLowerCase();
+      var metaType = (meta.type || "").toLowerCase();
+
+      var acctText = [slugPart, codePart, metaName, metaType].join(" ");
+
+      if (/\btfsa\b/.test(acctText)) return { type: "TFSA", category: "reg" };
+      if (/\brrsp\b/.test(acctText)) return { type: "RRSP", category: "reg" };
+      if (/\bresp\b/.test(acctText)) return { type: "RESP", category: "reg" };
+      if (/\bfhsa\b/.test(acctText)) return { type: "FHSA", category: "reg" };
+      if (/\bdpsp\b/.test(acctText)) return { type: "DPSP", category: "reg" };
+      if (/\brrif\b/.test(acctText)) return { type: "RRIF", category: "reg" };
+      if (/\blira\b|\blif\b/.test(acctText)) return { type: "LIRA/LIF", category: "reg" };
+      if (/\bcorp|\bcorporate\b|\bbusiness\b/.test(acctText)) return { type: "Corporate", category: "corp" };
+      if (/\bmargin\b/.test(acctText)) return { type: "Margin", category: "taxable" };
+      if (/non-registered|non_registered|nonreg|\bcash\b|\bindividual\b|\bpersonal\b/.test(acctText)) {
+        return { type: "Non-Registered", category: "taxable" };
+      }
+
+      if (codePart) return { type: codePart.toUpperCase(), category: "taxable" };
+      return { type: "Other", category: "taxable" };
+    }
+
+    var rawPositions = [];
+    var rawInstitutions = [];
+    var sortField = "fee";
+    var sortDir = -1;
+    var expandedGroups = {};
+    var expandedRows = {};
+    var topPanelExpanded = false;
+    var currentGroupKeys = [];
+
+    function normalizeSlices(positions, institutions) {
+      var instMap = buildInstitutionMap(institutions);
+      var slices = [];
+
+      (positions || []).forEach(function (pos) {
+        var sym = (pos.security && pos.security.symbol) || pos.symbol || "—";
+        var name = (pos.security && pos.security.name) || pos.name || "";
+        var defaultCurr = (pos.currency || (pos.security && pos.security.currency) || "cad").toUpperCase();
+        var lookup = lookupMer(pos);
+        var invList = pos.investments || [];
+
+        if (invList.length === 0) {
+          var mv = Number(pos.market_value || 0);
+          slices.push({
+            sym: sym,
+            name: name,
+            instName: "Other",
+            acctType: "Other",
+            acctCategory: "taxable",
+            curr: defaultCurr,
+            mv: mv,
+            mer: lookup.mer,
+            fee: mv * (lookup.mer / 100),
+            yieldPct: lookup.yieldPct,
+            div: mv * (lookup.yieldPct / 100),
+            topHoldings: lookup.topHoldings,
+            status: lookup.status
+          });
+        } else {
+          invList.forEach(function (inv) {
+            var instId = String(inv.institution || "");
+            var instEntry = instMap[instId];
+            var instName = instEntry ? instEntry.name : (instId || "Unknown");
+            var classified = classifyAccount(inv, instEntry);
+            var curr = (inv.currency || defaultCurr).toUpperCase();
+            var mv = Number(inv.market_value || 0);
+
+            slices.push({
+              sym: sym,
+              name: name,
+              instName: instName,
+              acctType: classified.type,
+              acctCategory: classified.category,
+              curr: curr,
+              mv: mv,
+              mer: lookup.mer,
+              fee: mv * (lookup.mer / 100),
+              yieldPct: lookup.yieldPct,
+              div: mv * (lookup.yieldPct / 100),
+              topHoldings: lookup.topHoldings,
+              status: lookup.status
+            });
+          });
+        }
+      });
+
+      return slices;
+    }
+
+    function populateFilterDropdowns(slices) {
+      var prevType = $("#type-filter").val();
+      var prevInst = $("#inst-filter").val();
+      var prevCurr = $("#curr-filter").val();
+
+      var types = _.uniq(slices.map(function (s) { return s.acctType; })).sort();
+      var insts = _.uniq(slices.map(function (s) { return s.instName; })).sort();
+      var currs = _.uniq(slices.map(function (s) { return s.curr; })).sort();
+
+      $("#type-filter").html('<option value="">All Account Types</option>' +
+        types.map(function (v) { return '<option value="' + _.escape(v) + '">' + _.escape(v) + '</option>'; }).join(""));
+      $("#inst-filter").html('<option value="">All Institutions</option>' +
+        insts.map(function (v) { return '<option value="' + _.escape(v) + '">' + _.escape(v) + '</option>'; }).join(""));
+      $("#curr-filter").html('<option value="">All Currencies</option>' +
+        currs.map(function (v) { return '<option value="' + _.escape(v) + '">' + _.escape(v) + '</option>'; }).join(""));
+
+      if (types.indexOf(prevType) !== -1) $("#type-filter").val(prevType);
+      if (insts.indexOf(prevInst) !== -1) $("#inst-filter").val(prevInst);
+      if (currs.indexOf(prevCurr) !== -1) $("#curr-filter").val(prevCurr);
+    }
+
+    function sortRows(rows) {
+      return rows.slice().sort(function (a, b) {
+        var cmp = 0;
+        if (sortField === "sym") cmp = a.sym.localeCompare(b.sym);
+        else if (sortField === "inst") cmp = a.instName.localeCompare(b.instName);
+        else if (sortField === "mv") cmp = a.mv - b.mv;
+        else if (sortField === "mer") cmp = a.mer - b.mer;
+        else if (sortField === "fee" || sortField === "share") cmp = a.fee - b.fee;
+        else if (sortField === "yield") cmp = a.yieldPct - b.yieldPct;
+        else if (sortField === "div") cmp = a.div - b.div;
+        return cmp !== 0 ? cmp * sortDir : b.mv - a.mv;
+      });
+    }
+
+    function acctTypePillHtml(type, category) {
+      var cls = "pill pill-acct";
+      if (category === "reg") cls = "pill pill-reg";
+      else if (category === "corp") cls = "pill pill-corp";
+      return '<span class="' + cls + '">' + _.escape(type) + '</span>';
+    }
+
+    function computeAggregateTopHoldings(slices, targetCurr) {
+      var exposureMap = {};
+      var totalPool = 0;
+
+      slices.forEach(function (s) {
+        if (s.curr !== targetCurr) return;
+        totalPool += s.mv;
+
+        if (s.topHoldings && s.topHoldings.length > 0) {
+          s.topHoldings.forEach(function (h) {
+            var hSym = cleanStr(h.symbol || h.name);
+            if (!hSym) return;
+            var key = hSym.split(".")[0];
+            var dollarVal = s.mv * (Number(h.weight || 0) / 100);
+            if (!(dollarVal > 0)) return;
+
+            if (!exposureMap[key]) {
+              exposureMap[key] = { symbol: h.symbol || key, name: h.name || key, value: 0, sources: {} };
+            }
+            exposureMap[key].value += dollarVal;
+            exposureMap[key].sources[s.sym] = (exposureMap[key].sources[s.sym] || 0) + dollarVal;
+          });
+        } else if (s.status === "stock" && s.sym !== "—") {
+          var stockKey = cleanStr(s.sym).split(".")[0];
+          if (!exposureMap[stockKey]) {
+            exposureMap[stockKey] = { symbol: s.sym, name: s.name || s.sym, value: 0, sources: {} };
+          }
+          exposureMap[stockKey].value += s.mv;
+          exposureMap[stockKey].sources["Direct"] = (exposureMap[stockKey].sources["Direct"] || 0) + s.mv;
+        }
+      });
+
+      return Object.keys(exposureMap)
+        .map(function (k) {
+          var item = exposureMap[k];
+          item.portfolioPct = totalPool > 0 ? (item.value / totalPool) * 100 : 0;
+          return item;
+        })
+        .sort(function (a, b) { return b.value - a.value; })
+        .slice(0, 10);
+    }
+
+    function renderTopHoldingsPanel(kpiSlices, currencies) {
+      var boxesHtml = [];
+      currencies.forEach(function (c) {
+        var topList = computeAggregateTopHoldings(kpiSlices, c);
+        if (topList.length === 0) return;
+
+        var rowsHtml = topList.map(function (item) {
+          var srcKeys = Object.keys(item.sources).sort(function (a, b) {
+            return item.sources[b] - item.sources[a];
+          });
+          var srcText = srcKeys.slice(0, 3).join(", ") + (srcKeys.length > 3 ? " +" + (srcKeys.length - 3) : "");
+          return '<tr>' +
+            '<td style="text-align:left;"><strong>' + _.escape(item.symbol) + '</strong> <span style="color:#64748b;">' + _.escape(item.name) + '</span>' +
+            '<div class="top-sources">via ' + _.escape(srcText) + '</div></td>' +
+            '<td style="text-align:right;white-space:nowrap;"><strong>' + fmtMoney(item.value, c) + '</strong>' +
+            '<div class="top-sources">' + item.portfolioPct.toFixed(2) + '%</div></td>' +
+          '</tr>';
+        }).join("");
+
+        boxesHtml.push(
+          '<div class="top-curr-box">' +
+            '<div class="top-curr-title">' + _.escape(c) + ' Exposure (Top 10)</div>' +
+            '<table class="top-mini-table"><tbody>' + rowsHtml + '</tbody></table>' +
+          '</div>'
+        );
+      });
+
+      if (boxesHtml.length === 0) {
+        $("#top-panel").hide();
+        return;
+      }
+
+      $("#top-panel").show();
+      $("#top-panel-meta").text(currencies.join(" & "));
+      $("#top-panel-chev").text(topPanelExpanded ? "▼" : "▶");
+      $("#top-panel-body").html(boxesHtml.join("")).toggle(topPanelExpanded);
+    }
+
+    function render() {
+      var allSlices = normalizeSlices(rawPositions, rawInstitutions);
+      var query = cleanStr($("#search-input").val());
+      var selType = $("#type-filter").val();
+      var selInst = $("#inst-filter").val();
+      var selCurr = $("#curr-filter").val();
+      var hideZero = $("#hide-zero-chk").is(":checked");
+
+      var kpiSlices = allSlices.filter(function (s) {
+        if (selType && s.acctType !== selType) return false;
+        if (selInst && s.instName !== selInst) return false;
+        if (selCurr && s.curr !== selCurr) return false;
+        if (query && cleanStr(s.sym + " " + s.name).indexOf(query) === -1) return false;
+        return true;
+      });
+
+      var totalsByCurr = {};
+      kpiSlices.forEach(function (s) {
+        if (!totalsByCurr[s.curr]) totalsByCurr[s.curr] = { mv: 0, fee: 0, div: 0 };
+        totalsByCurr[s.curr].mv += s.mv;
+        totalsByCurr[s.curr].fee += s.fee;
+        totalsByCurr[s.curr].div += s.div;
+      });
+
+      var currencies = Object.keys(totalsByCurr);
+      $("#total-value").html(currencies.map(function (c) {
+        return fmtMoney(totalsByCurr[c].mv, c) + " <small>" + c + "</small>";
+      }).join("<br>") || "—");
+      $("#total-fee").html(currencies.map(function (c) {
+        return fmtMoney(totalsByCurr[c].fee, c) + "/yr <small>" + c + "</small>";
+      }).join("<br>") || "—");
+      $("#monthly-fee").html(currencies.map(function (c) {
+        return fmtMoney(totalsByCurr[c].fee / 12, c) + "/mo <small>" + c + "</small>";
+      }).join("<br>") || "—");
+      $("#weighted-mer").html(currencies.map(function (c) {
+        var pct = totalsByCurr[c].mv > 0 ? (totalsByCurr[c].fee / totalsByCurr[c].mv) * 100 : 0;
+        return pct.toFixed(3) + "% <small>" + c + "</small>";
+      }).join("<br>") || "—");
+      $("#total-div").html(currencies.map(function (c) {
+        return fmtMoney(totalsByCurr[c].div, c) + "/yr <small>" + c + " (" + fmtMoney(totalsByCurr[c].div / 12, c) + "/mo)</small>";
+      }).join("<br>") || "—");
+      $("#weighted-yield").html(currencies.map(function (c) {
+        var pct = totalsByCurr[c].mv > 0 ? (totalsByCurr[c].div / totalsByCurr[c].mv) * 100 : 0;
+        return pct.toFixed(2) + "% <small>" + c + "</small>";
+      }).join("<br>") || "—");
+
+      renderTopHoldingsPanel(kpiSlices, currencies);
+
+      var tableSlices = kpiSlices.filter(function (s) {
+        if (hideZero && s.status === "stock") return false;
+        return true;
+      });
+
+      var $tbody = $("#holdings-body").empty();
+      currentGroupKeys = [];
+
+      var groups = {};
+      tableSlices.forEach(function (s) {
+        var gKey = s.acctType + " (" + s.curr + ")";
+        if (!groups[gKey]) {
+          groups[gKey] = {
+            key: gKey,
+            acctType: s.acctType,
+            acctCategory: s.acctCategory,
+            curr: s.curr,
+            mv: 0,
+            fee: 0,
+            div: 0,
+            items: []
+          };
+        }
+        groups[gKey].mv += s.mv;
+        groups[gKey].fee += s.fee;
+        groups[gKey].div += s.div;
+        groups[gKey].items.push(s);
+      });
+
+      var sortedGroups = Object.keys(groups)
+        .map(function (k) { return groups[k]; })
+        .sort(function (a, b) { return b.fee - a.fee || b.mv - a.mv; });
+
+      sortedGroups.forEach(function (g) {
+        currentGroupKeys.push(g.key);
+        var isExpanded = !!expandedGroups[g.key];
+        var wMer = g.mv > 0 ? (g.fee / g.mv) * 100 : 0;
+        var wYield = g.mv > 0 ? (g.div / g.mv) * 100 : 0;
+        var currFeePool = (totalsByCurr[g.curr] && totalsByCurr[g.curr].fee) || 0;
+        var groupShare = currFeePool > 0 ? (g.fee / currFeePool) * 100 : 0;
+
+        var $hdr = $('<tr class="group-header"></tr>').attr("data-gkey", g.key);
+        $hdr.append('<td class="left" colspan="2"><span class="chevron">' + (isExpanded ? "▼" : "▶") + '</span>' +
+          acctTypePillHtml(g.acctType, g.acctCategory) + ' ' + _.escape(g.curr) +
+          ' <span class="pill">' + g.items.length + '</span></td>');
+        $hdr.append('<td>' + fmtMoney(g.mv, g.curr) + '</td>');
+        $hdr.append('<td>' + wMer.toFixed(3) + '%</td>');
+        $hdr.append('<td>' + fmtMoney(g.fee, g.curr) + '/yr</td>');
+        $hdr.append('<td>' + wYield.toFixed(2) + '%</td>');
+        $hdr.append('<td style="color:var(--green);">' + fmtMoney(g.div, g.curr) + '/yr</td>');
+        $hdr.append('<td><span class="share-txt">' + groupShare.toFixed(1) + '%</span></td>');
+        $tbody.append($hdr);
+
+        if (isExpanded) {
+          sortRows(g.items).forEach(function (r, idx) {
+            var merBadge = '<span class="pill">' + r.mer.toFixed(2) + '%</span>';
+            if (r.status === "stock") merBadge = '<span class="pill pill-stock">0.00% Stock</span>';
+            if (r.status === "unknown") merBadge = '<span class="pill pill-warn">0.00% Unmapped</span>';
+
+            var hasHoldings = r.topHoldings && r.topHoldings.length > 0;
+            var rKey = g.key + "::" + r.instName + "::" + r.sym + "::" + idx;
+            var isRowOpen = hasHoldings && !!expandedRows[rKey];
+
+            var hldPill = hasHoldings
+              ? '<span class="pill pill-hld">Top ' + r.topHoldings.length + ' ' + (isRowOpen ? "▾" : "▸") + '</span>'
+              : '';
+
+            var yieldCell = r.yieldPct > 0
+              ? '<span class="pill pill-div">' + r.yieldPct.toFixed(2) + '%</span>'
+              : '<span class="share-txt">0.00%</span>';
+
+            var sharePct = currFeePool > 0 ? (r.fee / currFeePool) * 100 : 0;
+
+            var $row = $('<tr class="child-row' + (hasHoldings ? ' has-holdings' : '') + '"></tr>')
+              .attr("data-rkey", rKey);
+            $row.html(
+              '<td class="left"><div class="sec-sym">' + _.escape(r.sym) + hldPill + '</div><div class="sec-name" title="' + _.escape(r.name) + '">' + _.escape(r.name) + '</div></td>' +
+              '<td class="left">' + _.escape(r.instName) + ' <span class="pill">' + _.escape(r.curr) + '</span></td>' +
+              '<td>' + fmtMoney(r.mv, r.curr) + '</td>' +
+              '<td>' + merBadge + '</td>' +
+              '<td><strong>' + fmtMoney(r.fee, r.curr) + '</strong></td>' +
+              '<td>' + yieldCell + '</td>' +
+              '<td style="color:var(--green);"><strong>' + fmtMoney(r.div, r.curr) + '</strong></td>' +
+              '<td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:' + Math.min(100, sharePct).toFixed(1) + '%"></div></div><span class="share-txt">' + sharePct.toFixed(1) + '%</span></div></td>'
+            );
+            $tbody.append($row);
+
+            if (isRowOpen) {
+              var subRows = r.topHoldings.map(function (h) {
+                var w = Number(h.weight || 0);
+                var effMv = r.mv * (w / 100);
+                return '<tr>' +
+                  '<td class="left"><strong>' + _.escape(h.symbol || "—") + '</strong></td>' +
+                  '<td class="left">' + _.escape(h.name || "") + '</td>' +
+                  '<td>' + w.toFixed(2) + '%</td>' +
+                  '<td>' + fmtMoney(effMv, r.curr) + '</td>' +
+                '</tr>';
+              }).join("");
+
+              var drawerHtml = '<tr class="holdings-drawer"><td colspan="8">' +
+                '<table class="sub-holdings-table">' +
+                  '<thead><tr><th class="left">Ticker</th><th class="left">Underlying Holding</th><th>Fund Weight</th><th>Your Exposure</th></tr></thead>' +
+                  '<tbody>' + subRows + '</tbody>' +
+                '</table>' +
+              '</td></tr>';
+              $tbody.append(drawerHtml);
+            }
+          });
+        }
+      });
+
+      var anyExpanded = currentGroupKeys.some(function (k) { return !!expandedGroups[k]; });
+      $("#toggle-all-btn").text(anyExpanded ? "Collapse All" : "Expand All");
+    }
+
+    var addon, addonOptions;
+
+    $(function () {
+      addon = new Addon();
+
+      function getQueryFromOptions(options) {
+        if (!options) return {};
+        var query = {};
+        if (options.dateRangeFilter && options.dateRangeFilter[0]) query.from = options.dateRangeFilter[0];
+        if (options.dateRangeFilter && options.dateRangeFilter[1]) query.to = options.dateRangeFilter[1];
+        if (options.groupsFilter) query.groups = options.groupsFilter;
+        if (options.institutionsFilter) query.institutions = options.institutionsFilter;
+        if (options.investmentsFilter && options.investmentsFilter !== "all") {
+          query.investments = options.investmentsFilter;
+        }
+        return query;
+      }
+
+      function loadAndCalculate() {
+        $("#refresh-btn").attr("disabled", "disabled");
+        $("#status").text("Fetching MER config and positions...");
+
+        var query = getQueryFromOptions(addonOptions);
+        Promise.all([
+          $.getJSON("./mer-data.json?t=" + Date.now()),
+          addon.api.getPositions(query),
+          addon.api.getInstitutions(query)
+        ])
+          .then(function (results) {
+            applyMerConfig(results[0]);
+            rawPositions = results[1] || [];
+            rawInstitutions = results[2] || [];
+            populateFilterDropdowns(normalizeSlices(rawPositions, rawInstitutions));
+            render();
+            $("#status").text("Updated " + new Date().toLocaleTimeString());
+          })
+          .catch(function (err) {
+            $("#status").text("Error: " + (err.statusText || err.message || err));
+          })
+          .finally(function () {
+            $("#refresh-btn").removeAttr("disabled");
+          });
+      }
+
+      $("#top-panel-toggle").on("click", function () {
+        topPanelExpanded = !topPanelExpanded;
+        render();
+      });
+
+      $("#holdings-body").on("click", "tr.group-header", function () {
+        var key = $(this).attr("data-gkey");
+        expandedGroups[key] = !expandedGroups[key];
+        render();
+      });
+
+      $("#holdings-body").on("click", "tr.child-row.has-holdings", function () {
+        var rKey = $(this).attr("data-rkey");
+        expandedRows[rKey] = !expandedRows[rKey];
+        render();
+      });
+
+      $("#toggle-all-btn").on("click", function () {
+        var anyExpanded = currentGroupKeys.some(function (k) { return !!expandedGroups[k]; });
+        if (anyExpanded) {
+          expandedGroups = {};
+          expandedRows = {};
+        } else {
+          currentGroupKeys.forEach(function (k) { expandedGroups[k] = true; });
+        }
+        render();
+      });
+
+      $("th.sortable").on("click", function () {
+        var field = $(this).data("sort");
+        if (sortField === field) sortDir *= -1;
+        else { sortField = field; sortDir = -1; }
+        $("th.sortable").each(function () {
+          var base = $(this).text().replace(/\s*[▲▼]$/, "");
+          $(this).text($(this).data("sort") === sortField ? base + (sortDir === -1 ? " ▼" : " ▲") : base);
+        });
+        render();
+      });
+
+      $("#search-input").on("input", render);
+      $("#type-filter, #inst-filter, #curr-filter, #hide-zero-chk").on("change", render);
+
+      addon.on("init", function (options) {
+        addonOptions = options;
+        $("#refresh-btn").removeAttr("disabled");
+        loadAndCalculate();
+      }).on("update", function (options) {
+        addonOptions = _.extend(addonOptions, options);
+        loadAndCalculate();
+      }).on("reload", function () {
+        loadAndCalculate();
+      });
+
+      $("#refresh-btn").on("click", loadAndCalculate);
+    });
+  </script>
+</body>
+</html>
