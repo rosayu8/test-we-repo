@@ -20,5 +20,19 @@
       "institution": "Interactive Brokers",
       "rate": 0.0
     }
+  ],
+  "defaultLoanRate": 0.0,
+  "accountLoanRates": {},
+  "loanRules": [
+    {
+      "institution": "Interactive Brokers",
+      "currency": "USD",
+      "rate": 5.64
+    },
+    {
+      "institution": "Interactive Brokers",
+      "currency": "CAD",
+      "rate": 3.76
+    }
   ]
 }
