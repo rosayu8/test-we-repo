@@ -17,12 +17,17 @@
     .card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; }
     .card-label { font-size: 12px; color: #64748b; text-transform: uppercase; }
     .card-value { font-size: 20px; font-weight: 700; margin-top: 4px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: right; }
-    th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+    h3 { font-size: 15px; margin: 20px 0 8px; color: #334155; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 16px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: right; vertical-align: top; }
+    th:nth-child(1), td:nth-child(1),
+    th:nth-child(2), td:nth-child(2),
+    th:nth-child(3), td:nth-child(3) { text-align: left; }
     th { background: #f1f5f9; font-weight: 600; }
     .badge-missing { background: #fef3c7; color: #92400e; padding: 2px 6px; border-radius: 4px; font-size: 11px; }
     .badge-stock { color: #64748b; font-size: 12px; }
+    .inst-line { font-size: 12px; line-height: 1.45; }
+    .acct-tag { color: #64748b; font-size: 11px; }
   </style>
 </head>
 <body>
@@ -50,11 +55,27 @@
     </div>
   </div>
 
+  <h3>Fees by Institution</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Institution</th>
+        <th>Currency</th>
+        <th>Market Value</th>
+        <th>Annual Fee</th>
+        <th>Weighted MER</th>
+      </tr>
+    </thead>
+    <tbody id="institutions-body"></tbody>
+  </table>
+
+  <h3>Holdings &amp; MER Breakdown</h3>
   <table>
     <thead>
       <tr>
         <th>Symbol</th>
         <th>Security Name</th>
+        <th>Institution &amp; Account</th>
         <th>Currency</th>
         <th>Market Value</th>
         <th>MER (%)</th>
@@ -128,12 +149,10 @@
       "VT":      0.07
     };
 
-    // Match by Wealthica security._id (for symbol-less group funds)
     var SECURITY_ID_MER = {
       "59545931bcedf20007272f7b": 0.46 // BLK LP Index 2040 Fund
     };
 
-    // Match by uppercase substring in security.name or security.aliases
     var NAME_MER_RULES = [
       { match: "BLK LP INDEX 2040", mer: 0.46 },
       { match: "BLK LP INDEX 2050", mer: 0.46 },
@@ -173,7 +192,6 @@
       if (!posOrSec) return { mer: 0, status: "unknown" };
       var sec = posOrSec.security ? posOrSec.security : posOrSec;
 
-      // 0. Exact Wealthica security._id match
       var secId = String(sec._id || sec.id || "").trim();
       if (secId && (secId in SECURITY_ID_MER)) {
         return { mer: SECURITY_ID_MER[secId], status: "etf" };
@@ -184,17 +202,14 @@
       var withSuffix = exCode ? sym + "." + exCode : sym;
       var alnumSym = sym.replace(/[^A-Z0-9]/g, "");
 
-      // 1. Exact ticker / broker code match
       if (sym && (withSuffix in NORMALIZED_MER)) return { mer: NORMALIZED_MER[withSuffix], status: "etf" };
       if (sym && (sym in NORMALIZED_MER)) return { mer: NORMALIZED_MER[sym], status: "etf" };
       if (alnumSym && (alnumSym in NORMALIZED_MER)) return { mer: NORMALIZED_MER[alnumSym], status: "etf" };
 
-      // 2. Individual stock check
       if (sym && (NORMALIZED_STOCKS.has(withSuffix) || NORMALIZED_STOCKS.has(sym))) {
         return { mer: 0, status: "stock" };
       }
 
-      // 3. Name / alias substring fallback
       var candidates = [
         sec.name,
         posOrSec.name,
@@ -222,9 +237,45 @@
       }).format(val);
     }
 
-    function renderReport(positions) {
+    // Build map: institutionId -> { name, accountsById }
+    function buildInstitutionMap(institutions) {
+      var map = {};
+      (institutions || []).forEach(function (inst) {
+        var id = String(inst._id || inst.id || "");
+        if (!id) return;
+        var acctMap = {};
+        (inst.investments || []).forEach(function (inv) {
+          var invId = String(inv._id || inv.id || "");
+          if (invId) acctMap[invId] = inv.name || inv.type || invId;
+        });
+        map[id] = {
+          name: inst.name || inst.type || id,
+          accounts: acctMap
+        };
+      });
+      return map;
+    }
+
+    // Extract readable account label from Wealthica's investment string (e.g. "tfsa-123:tfsa:cad" -> "TFSA")
+    function formatAccountLabel(inv, instEntry) {
+      var rawId = String(inv.investment || "");
+      if (instEntry && instEntry.accounts && instEntry.accounts[rawId]) {
+        return instEntry.accounts[rawId];
+      }
+      var parts = rawId.split(":");
+      if (parts.length >= 2 && parts[1]) {
+        return parts[1].toUpperCase();
+      }
+      return "";
+    }
+
+    function renderReport(positions, institutions) {
       var $tbody = $("#holdings-body").empty();
+      var $instBody = $("#institutions-body").empty();
+
+      var instMap = buildInstitutionMap(institutions);
       var totalsByCurr = {};
+      var totalsByInstCurr = {};
 
       var rows = (positions || [])
         .map(function (pos) {
@@ -239,6 +290,41 @@
           totalsByCurr[curr].mv += mv;
           totalsByCurr[curr].fee += annualFee;
 
+          var invList = pos.investments || [];
+          var instDetails = invList.map(function (inv) {
+            var instId = String(inv.institution || "");
+            var instEntry = instMap[instId];
+            var instName = instEntry ? instEntry.name : (instId || "Unknown");
+            var acctLabel = formatAccountLabel(inv, instEntry);
+            var subMv = Number(inv.market_value || 0);
+            var subCurr = (inv.currency || curr).toUpperCase();
+            var subFee = subMv * (lookup.mer / 100);
+
+            var groupKey = instName + "||" + subCurr;
+            if (!totalsByInstCurr[groupKey]) {
+              totalsByInstCurr[groupKey] = { instName: instName, curr: subCurr, mv: 0, fee: 0 };
+            }
+            totalsByInstCurr[groupKey].mv += subMv;
+            totalsByInstCurr[groupKey].fee += subFee;
+
+            return {
+              instName: instName,
+              acctLabel: acctLabel,
+              mv: subMv,
+              curr: subCurr
+            };
+          });
+
+          // Fallback if a position has no investments[] array
+          if (instDetails.length === 0) {
+            var fallbackKey = "Other||" + curr;
+            if (!totalsByInstCurr[fallbackKey]) {
+              totalsByInstCurr[fallbackKey] = { instName: "Other", curr: curr, mv: 0, fee: 0 };
+            }
+            totalsByInstCurr[fallbackKey].mv += mv;
+            totalsByInstCurr[fallbackKey].fee += annualFee;
+          }
+
           return {
             sym: sym,
             name: name,
@@ -246,21 +332,45 @@
             mv: mv,
             mer: lookup.mer,
             annualFee: annualFee,
-            status: lookup.status
+            status: lookup.status,
+            instDetails: instDetails
           };
         })
         .sort(function (a, b) {
           return b.annualFee - a.annualFee || b.mv - a.mv;
         });
 
+      // Render per-institution summary table
+      Object.keys(totalsByInstCurr)
+        .map(function (k) { return totalsByInstCurr[k]; })
+        .sort(function (a, b) { return b.fee - a.fee || b.mv - a.mv; })
+        .forEach(function (g) {
+          var wMer = g.mv > 0 ? (g.fee / g.mv) * 100 : 0;
+          var $tr = $("<tr></tr>");
+          $tr.append($("<td></td>").html("<strong>" + _.escape(g.instName) + "</strong>"));
+          $tr.append($("<td></td>").text(g.curr));
+          $tr.append($("<td></td>").text(fmtMoney(g.mv, g.curr)));
+          $tr.append($("<td></td>").html("<strong>" + fmtMoney(g.fee, g.curr) + "</strong>"));
+          $tr.append($("<td></td>").text(wMer.toFixed(3) + "%"));
+          $instBody.append($tr);
+        });
+
+      // Render per-holding breakdown table
       rows.forEach(function (r) {
         var merCell = r.mer.toFixed(2) + "%";
         if (r.status === "stock") merCell = '<span class="badge-stock">0.00% (Stock)</span>';
         if (r.status === "unknown") merCell = '<span class="badge-missing">0.00% (Unmapped)</span>';
 
+        var instHtml = r.instDetails.map(function (d) {
+          var acctPart = d.acctLabel ? ' <span class="acct-tag">(' + _.escape(d.acctLabel) + ')</span>' : "";
+          var valPart = r.instDetails.length > 1 ? ' — <span class="acct-tag">' + fmtMoney(d.mv, d.curr) + '</span>' : "";
+          return '<div class="inst-line">' + _.escape(d.instName) + acctPart + valPart + '</div>';
+        }).join("") || "—";
+
         var $tr = $("<tr></tr>");
         $tr.append($("<td></td>").html("<strong>" + _.escape(r.sym) + "</strong>"));
         $tr.append($("<td></td>").text(r.name));
+        $tr.append($("<td></td>").html(instHtml));
         $tr.append($("<td></td>").text(r.curr));
         $tr.append($("<td></td>").text(fmtMoney(r.mv, r.curr)));
         $tr.append($("<td></td>").html(merCell));
@@ -307,11 +417,15 @@
 
       function loadAndCalculate() {
         $("#refresh-btn").attr("disabled", "disabled");
-        $("#status").text("Fetching positions from Wealthica...");
+        $("#status").text("Fetching positions and institutions from Wealthica...");
 
-        addon.api.getPositions(getQueryFromOptions(addonOptions))
-          .then(function (positions) {
-            renderReport(positions);
+        var query = getQueryFromOptions(addonOptions);
+        Promise.all([
+          addon.api.getPositions(query),
+          addon.api.getInstitutions(query)
+        ])
+          .then(function (results) {
+            renderReport(results[0], results[1]);
             $("#status").text("Updated " + new Date().toLocaleTimeString());
           })
           .catch(function (err) {
