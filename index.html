@@ -23,6 +23,17 @@
       color: var(--text);
       background: var(--bg);
     }
+    #error-box {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 10px 12px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      white-space: pre-wrap;
+    }
     .toolbar {
       display: flex;
       gap: 8px;
@@ -46,6 +57,13 @@
       cursor: pointer;
     }
     button.primary:hover:not(:disabled) { background: var(--primary-hover); }
+    button.secondary {
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    button.secondary:hover { background: #e2e8f0; }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
     .seg-group {
       display: inline-flex;
@@ -95,7 +113,7 @@
       border-radius: 8px;
       margin-bottom: 12px;
     }
-    .filter-bar input[type="search"] { min-width: 180px; flex: 1; }
+    .filter-bar input[type="search"] { min-width: 170px; flex: 1; }
     .chk-label { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text); cursor: pointer; user-select: none; }
 
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -120,21 +138,24 @@
     }
     tr.group-header:hover { background: #e0e7ff; }
     tr.group-header td { padding: 9px 10px; border-top: 1px solid #c7d2fe; border-bottom: 1px solid #c7d2fe; }
-    .chevron { display: inline-block; width: 14px; font-size: 11px; color: var(--primary); }
+    .chevron { display: inline-block; width: 15px; font-size: 11px; color: var(--primary); }
 
     .sec-sym { font-weight: 700; font-size: 13px; }
-    .sec-name { font-size: 11px; color: var(--muted); max-width: 280px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sec-name { font-size: 11px; color: var(--muted); max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .pill {
       display: inline-block;
       padding: 2px 6px;
       border-radius: 4px;
       font-size: 11px;
-      font-weight: 500;
+      font-weight: 600;
       background: #f1f5f9;
       color: #475569;
     }
+    .pill-acct { background: #e0f2fe; color: #0369a1; }
+    .pill-corp { background: #fae8ff; color: #86198f; }
+    .pill-reg  { background: #dcfce7; color: #15803d; }
     .pill-warn { background: #fef3c7; color: #92400e; }
-    .pill-stock { background: #f8fafc; color: #94a3b8; }
+    .pill-stock { background: #f8fafc; color: #94a3b8; font-weight: 500; }
 
     .bar-wrap { display: inline-flex; align-items: center; gap: 6px; justify-content: flex-end; }
     .bar-track { width: 48px; height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden; }
@@ -143,14 +164,18 @@
   </style>
 </head>
 <body>
+  <div id="error-box"></div>
+
   <div class="toolbar">
     <button type="button" class="primary" disabled="disabled" id="refresh-btn">Refresh</button>
     <div class="seg-group" role="group" aria-label="Grouping mode">
       <button type="button" class="seg-btn active" data-group="account">By Account</button>
+      <button type="button" class="seg-btn" data-group="acctType">By Account Type</button>
       <button type="button" class="seg-btn" data-group="institution">By Institution</button>
       <button type="button" class="seg-btn" data-group="flat">Merged by Security</button>
     </div>
-    <span class="status-text" id="status">Waiting for Wealthica...</span>
+    <button type="button" class="secondary" id="toggle-all-btn">Expand All</button>
+    <span class="status-text" id="status">Initializing add-on...</span>
   </div>
 
   <div class="cards">
@@ -174,8 +199,8 @@
 
   <div class="filter-bar">
     <input type="search" id="search-input" placeholder="Search ticker or fund name..." />
+    <select id="type-filter"><option value="">All Account Types</option></select>
     <select id="inst-filter"><option value="">All Institutions</option></select>
-    <select id="acct-filter"><option value="">All Accounts</option></select>
     <select id="curr-filter"><option value="">All Currencies</option></select>
     <label class="chk-label">
       <input type="checkbox" id="hide-zero-chk" checked="checked" />
@@ -187,7 +212,8 @@
     <thead>
       <tr>
         <th class="left sortable" data-sort="sym">Security</th>
-        <th class="left sortable" data-sort="context" id="col-context">Institution / Account</th>
+        <th class="left sortable" data-sort="acctType">Account Type</th>
+        <th class="left sortable" data-sort="context" id="col-context">Institution</th>
         <th class="sortable" data-sort="mv">Market Value</th>
         <th class="sortable" data-sort="mer">MER</th>
         <th class="sortable" data-sort="fee">Annual Fee ▼</th>
@@ -198,6 +224,14 @@
   </table>
 
   <script type="text/javascript">
+    window.onerror = function (msg, url, line, col, err) {
+      var box = document.getElementById("error-box");
+      if (box) {
+        box.style.display = "block";
+        box.textContent = "Script Error: " + msg + " (line " + line + ")";
+      }
+    };
+
     var MER_MAP = {
       "CAGE.TO": 0.35, "CASH.TO": 0.11, "CBIL.TO": 0.11, "EDGE.TO": 0.45,
       "HSAV.TO": 0.20, "TGRO.TO": 0.17, "VDU.TO":  0.21, "VEE.TO":  0.24,
@@ -226,12 +260,13 @@
       { match: "HIGH INT SVGS",     mer: 0.11 }
     ];
 
-    var INDIVIDUAL_STOCKS = new Set([
-      "ACN", "ADBE", "ASML", "BABA", "BYDDY", "CCO.TO", "CNR.TO", "CP.TO",
-      "CSU.TO", "DOL.TO", "EADSY", "ENB.TO", "GOOGL", "LMN.V", "META",
-      "MSFT", "NVDA", "PNG.V", "RDDT", "RTX", "SU.TO", "TD.TO", "TM",
-      "TSM", "UNH", "V"
-    ]);
+    var INDIVIDUAL_STOCKS = {
+      "ACN": 1, "ADBE": 1, "ASML": 1, "BABA": 1, "BYDDY": 1, "CCO.TO": 1,
+      "CNR.TO": 1, "CP.TO": 1, "CSU.TO": 1, "DOL.TO": 1, "EADSY": 1,
+      "ENB.TO": 1, "GOOGL": 1, "LMN.V": 1, "META": 1, "MSFT": 1, "NVDA": 1,
+      "PNG.V": 1, "RDDT": 1, "RTX": 1, "SU.TO": 1, "TD.TO": 1, "TM": 1,
+      "TSM": 1, "UNH": 1, "V": 1
+    };
 
     var NORMALIZED_MER = {};
     Object.keys(MER_MAP).forEach(function (ticker) {
@@ -241,11 +276,11 @@
       if (!(base in NORMALIZED_MER)) NORMALIZED_MER[base] = MER_MAP[ticker];
     });
 
-    var NORMALIZED_STOCKS = new Set();
-    INDIVIDUAL_STOCKS.forEach(function (s) {
+    var NORMALIZED_STOCKS = {};
+    Object.keys(INDIVIDUAL_STOCKS).forEach(function (s) {
       var clean = s.toUpperCase().trim();
-      NORMALIZED_STOCKS.add(clean);
-      NORMALIZED_STOCKS.add(clean.split(".")[0]);
+      NORMALIZED_STOCKS[clean] = 1;
+      NORMALIZED_STOCKS[clean.split(".")[0]] = 1;
     });
 
     function cleanStr(val) {
@@ -268,7 +303,7 @@
       if (sym && (sym in NORMALIZED_MER)) return { mer: NORMALIZED_MER[sym], status: "etf" };
       if (alnumSym && (alnumSym in NORMALIZED_MER)) return { mer: NORMALIZED_MER[alnumSym], status: "etf" };
 
-      if (sym && (NORMALIZED_STOCKS.has(withSuffix) || NORMALIZED_STOCKS.has(sym))) {
+      if (sym && ((withSuffix in NORMALIZED_STOCKS) || (sym in NORMALIZED_STOCKS))) {
         return { mer: 0, status: "stock" };
       }
 
@@ -286,55 +321,101 @@
     }
 
     function fmtMoney(val, curr) {
-      return new Intl.NumberFormat("en-CA", {
-        style: "currency",
-        currency: (curr || "CAD").toUpperCase()
-      }).format(val);
+      var code = String(curr || "CAD").toUpperCase();
+      try {
+        return new Intl.NumberFormat("en-CA", { style: "currency", currency: code }).format(val);
+      } catch (e) {
+        return "$" + Number(val || 0).toFixed(2);
+      }
+    }
+
+    function asArray(val) {
+      if (Array.isArray(val)) return val;
+      if (val && Array.isArray(val.data)) return val.data;
+      return [];
     }
 
     function buildInstitutionMap(institutions) {
       var map = {};
-      (institutions || []).forEach(function (inst) {
+      asArray(institutions).forEach(function (inst) {
         var id = String(inst._id || inst.id || "");
         if (!id) return;
         var acctMap = {};
-        (inst.investments || []).forEach(function (inv) {
+        asArray(inst.investments).forEach(function (inv) {
           var invId = String(inv._id || inv.id || "");
-          if (invId) acctMap[invId] = inv.name || inv.type || invId;
+          if (invId) {
+            acctMap[invId] = {
+              name: inv.name || "",
+              type: inv.type || "",
+              registered: !!inv.registered
+            };
+          }
         });
-        map[id] = { name: inst.name || inst.type || id, accounts: acctMap };
+        map[id] = {
+          name: inst.name || inst.type || id,
+          accounts: acctMap
+        };
       });
       return map;
     }
 
-    function formatAccountLabel(inv, instEntry) {
+    function classifyAccount(inv, instEntry) {
       var rawId = String(inv.investment || "");
-      if (instEntry && instEntry.accounts && instEntry.accounts[rawId]) {
-        return instEntry.accounts[rawId];
-      }
       var parts = rawId.split(":");
-      if (parts.length >= 2 && parts[1]) return parts[1].toUpperCase();
-      return "Account";
+      var slugPart = (parts[0] || "").toLowerCase();
+      var codePart = (parts[1] || "").toLowerCase();
+
+      var meta = (instEntry && instEntry.accounts && instEntry.accounts[rawId]) || {};
+      var metaName = (meta.name || "").toLowerCase();
+      var metaType = (meta.type || "").toLowerCase();
+      var instName = ((instEntry && instEntry.name) || "").toLowerCase();
+
+      var haystack = [slugPart, codePart, metaName, metaType, instName].join(" ");
+
+      if (/\btfsa\b/.test(haystack)) return { type: "TFSA", category: "reg" };
+      if (/\brrsp\b/.test(haystack)) return { type: "RRSP", category: "reg" };
+      if (/\bresp\b/.test(haystack)) return { type: "RESP", category: "reg" };
+      if (/\bfhsa\b/.test(haystack)) return { type: "FHSA", category: "reg" };
+      if (/\bdpsp\b/.test(haystack)) return { type: "DPSP", category: "reg" };
+      if (/\brrif\b/.test(haystack)) return { type: "RRIF", category: "reg" };
+      if (/\blira\b|\blif\b/.test(haystack)) return { type: "LIRA/LIF", category: "reg" };
+      if (/\bcorp|\bcorporate\b|\bbusiness\b|\binc\b/.test(haystack)) return { type: "Corporate", category: "corp" };
+      if (/\bmargin\b/.test(haystack)) return { type: "Margin", category: "taxable" };
+      if (/non-registered|non_registered|nonreg|\bcash\b|\bindividual\b|\bpersonal\b/.test(haystack)) {
+        return { type: "Non-Registered", category: "taxable" };
+      }
+
+      if (codePart) return { type: codePart.toUpperCase(), category: "taxable" };
+      return { type: "Other", category: "taxable" };
+    }
+
+    function getAccountDisplayName(inv, instEntry, acctType) {
+      var rawId = String(inv.investment || "");
+      var meta = (instEntry && instEntry.accounts && instEntry.accounts[rawId]) || {};
+      if (meta.name) return meta.name;
+      var instName = (instEntry && instEntry.name) || "Account";
+      return instName + " (" + acctType + ")";
     }
 
     // State
     var rawPositions = [];
     var rawInstitutions = [];
-    var groupMode = "account"; // "account" | "institution" | "flat"
+    var groupMode = "account";
     var sortField = "fee";
-    var sortDir = -1; // -1 desc, 1 asc
-    var collapsedGroups = {};
+    var sortDir = -1;
+    var expandedGroups = {}; // empty = collapsed by default
+    var currentGroupKeys = [];
 
     function normalizeSlices(positions, institutions) {
       var instMap = buildInstitutionMap(institutions);
       var slices = [];
 
-      (positions || []).forEach(function (pos) {
+      asArray(positions).forEach(function (pos) {
         var sym = (pos.security && pos.security.symbol) || pos.symbol || "—";
         var name = (pos.security && pos.security.name) || pos.name || "";
         var defaultCurr = (pos.currency || (pos.security && pos.security.currency) || "cad").toUpperCase();
         var lookup = lookupMer(pos);
-        var invList = pos.investments || [];
+        var invList = asArray(pos.investments);
 
         if (invList.length === 0) {
           var mv = Number(pos.market_value || 0);
@@ -343,6 +424,8 @@
             name: name,
             instName: "Other",
             acctName: "General",
+            acctType: "Other",
+            acctCategory: "taxable",
             curr: defaultCurr,
             mv: mv,
             mer: lookup.mer,
@@ -354,14 +437,18 @@
             var instId = String(inv.institution || "");
             var instEntry = instMap[instId];
             var instName = instEntry ? instEntry.name : (instId || "Unknown");
-            var acctName = formatAccountLabel(inv, instEntry);
+            var classified = classifyAccount(inv, instEntry);
+            var acctName = getAccountDisplayName(inv, instEntry, classified.type);
             var curr = (inv.currency || defaultCurr).toUpperCase();
             var mv = Number(inv.market_value || 0);
+
             slices.push({
               sym: sym,
               name: name,
               instName: instName,
               acctName: acctName,
+              acctType: classified.type,
+              acctCategory: classified.category,
               curr: curr,
               mv: mv,
               mer: lookup.mer,
@@ -376,23 +463,23 @@
     }
 
     function populateFilterDropdowns(slices) {
+      var prevType = $("#type-filter").val();
       var prevInst = $("#inst-filter").val();
-      var prevAcct = $("#acct-filter").val();
       var prevCurr = $("#curr-filter").val();
 
+      var types = _.uniq(slices.map(function (s) { return s.acctType; })).sort();
       var insts = _.uniq(slices.map(function (s) { return s.instName; })).sort();
-      var accts = _.uniq(slices.map(function (s) { return s.acctName; })).sort();
       var currs = _.uniq(slices.map(function (s) { return s.curr; })).sort();
 
+      $("#type-filter").html('<option value="">All Account Types</option>' +
+        types.map(function (v) { return '<option value="' + _.escape(v) + '">' + _.escape(v) + '</option>'; }).join(""));
       $("#inst-filter").html('<option value="">All Institutions</option>' +
         insts.map(function (v) { return '<option value="' + _.escape(v) + '">' + _.escape(v) + '</option>'; }).join(""));
-      $("#acct-filter").html('<option value="">All Accounts</option>' +
-        accts.map(function (v) { return '<option value="' + _.escape(v) + '">' + _.escape(v) + '</option>'; }).join(""));
       $("#curr-filter").html('<option value="">All Currencies</option>' +
         currs.map(function (v) { return '<option value="' + _.escape(v) + '">' + _.escape(v) + '</option>'; }).join(""));
 
+      if (types.indexOf(prevType) !== -1) $("#type-filter").val(prevType);
       if (insts.indexOf(prevInst) !== -1) $("#inst-filter").val(prevInst);
-      if (accts.indexOf(prevAcct) !== -1) $("#acct-filter").val(prevAcct);
       if (currs.indexOf(prevCurr) !== -1) $("#curr-filter").val(prevCurr);
     }
 
@@ -400,6 +487,7 @@
       return rows.slice().sort(function (a, b) {
         var cmp = 0;
         if (sortField === "sym") cmp = a.sym.localeCompare(b.sym);
+        else if (sortField === "acctType") cmp = a.acctType.localeCompare(b.acctType);
         else if (sortField === "context") cmp = a.contextLabel.localeCompare(b.contextLabel);
         else if (sortField === "mv") cmp = a.mv - b.mv;
         else if (sortField === "mer") cmp = a.mer - b.mer;
@@ -408,18 +496,24 @@
       });
     }
 
+    function acctTypePillHtml(type, category) {
+      var cls = "pill pill-acct";
+      if (category === "reg") cls = "pill pill-reg";
+      else if (category === "corp") cls = "pill pill-corp";
+      return '<span class="' + cls + '">' + _.escape(type) + '</span>';
+    }
+
     function render() {
       var allSlices = normalizeSlices(rawPositions, rawInstitutions);
       var query = cleanStr($("#search-input").val());
+      var selType = $("#type-filter").val();
       var selInst = $("#inst-filter").val();
-      var selAcct = $("#acct-filter").val();
       var selCurr = $("#curr-filter").val();
       var hideZero = $("#hide-zero-chk").is(":checked");
 
-      // Totals for KPI cards reflect all filtered slices (including 0% stocks so portfolio total is accurate)
       var kpiSlices = allSlices.filter(function (s) {
+        if (selType && s.acctType !== selType) return false;
         if (selInst && s.instName !== selInst) return false;
-        if (selAcct && s.acctName !== selAcct) return false;
         if (selCurr && s.curr !== selCurr) return false;
         if (query && cleanStr(s.sym + " " + s.name).indexOf(query) === -1) return false;
         return true;
@@ -447,13 +541,13 @@
         return pct.toFixed(3) + "% <small>" + c + "</small>";
       }).join("<br>") || "—");
 
-      // Table rows respect "Hide 0% MER stocks"
       var tableSlices = kpiSlices.filter(function (s) {
         if (hideZero && s.status === "stock") return false;
         return true;
       });
 
       var $tbody = $("#holdings-body").empty();
+      currentGroupKeys = [];
 
       function buildRowHtml(r) {
         var merBadge = '<span class="pill">' + r.mer.toFixed(2) + '%</span>';
@@ -465,6 +559,7 @@
 
         return '<tr>' +
           '<td class="left"><div class="sec-sym">' + _.escape(r.sym) + '</div><div class="sec-name" title="' + _.escape(r.name) + '">' + _.escape(r.name) + '</div></td>' +
+          '<td class="left">' + acctTypePillHtml(r.acctType, r.acctCategory) + '</td>' +
           '<td class="left">' + _.escape(r.contextLabel) + ' <span class="pill">' + _.escape(r.curr) + '</span></td>' +
           '<td>' + fmtMoney(r.mv, r.curr) + '</td>' +
           '<td>' + merBadge + '</td>' +
@@ -474,7 +569,8 @@
       }
 
       if (groupMode === "flat") {
-        $("#col-context").text("Accounts Held");
+        $("#toggle-all-btn").hide();
+        $("#col-context").text("Institutions Held");
         var merged = {};
         tableSlices.forEach(function (s) {
           var key = s.sym + "||" + s.curr;
@@ -487,68 +583,101 @@
               mer: s.mer,
               fee: 0,
               status: s.status,
-              accounts: []
+              types: [],
+              insts: []
             };
           }
           merged[key].mv += s.mv;
           merged[key].fee += s.fee;
-          var label = s.instName + " (" + s.acctName + ")";
-          if (merged[key].accounts.indexOf(label) === -1) merged[key].accounts.push(label);
+          if (merged[key].types.indexOf(s.acctType) === -1) merged[key].types.push(s.acctType);
+          if (merged[key].insts.indexOf(s.instName) === -1) merged[key].insts.push(s.instName);
         });
 
         var flatRows = sortRows(Object.keys(merged).map(function (k) {
           var m = merged[k];
-          m.contextLabel = m.accounts.join(", ");
+          m.acctType = m.types.join(", ");
+          m.acctCategory = m.types.length === 1 ? "reg" : "taxable";
+          m.contextLabel = m.insts.join(", ");
           return m;
         }));
 
         flatRows.forEach(function (r) { $tbody.append(buildRowHtml(r)); });
       } else {
-        $("#col-context").text(groupMode === "account" ? "Institution" : "Account");
+        $("#toggle-all-btn").show();
+        if (groupMode === "account") $("#col-context").text("Institution");
+        else if (groupMode === "acctType") $("#col-context").text("Institution / Account");
+        else $("#col-context").text("Account");
+
         var groups = {};
         tableSlices.forEach(function (s) {
-          var gKey = groupMode === "account"
-            ? s.instName + " — " + s.acctName + " (" + s.curr + ")"
-            : s.instName + " (" + s.curr + ")";
+          var gKey, badgeType = s.acctType, badgeCat = s.acctCategory;
+          if (groupMode === "account") {
+            gKey = s.instName + " — " + s.acctType + " (" + s.curr + ")";
+          } else if (groupMode === "acctType") {
+            gKey = s.acctType + " (" + s.curr + ")";
+          } else {
+            gKey = s.instName + " (" + s.curr + ")";
+            badgeType = "";
+          }
+
           if (!groups[gKey]) {
-            groups[gKey] = { key: gKey, curr: s.curr, mv: 0, fee: 0, items: [] };
+            groups[gKey] = {
+              key: gKey,
+              curr: s.curr,
+              badgeType: badgeType,
+              badgeCat: badgeCat,
+              mv: 0,
+              fee: 0,
+              items: []
+            };
           }
           groups[gKey].mv += s.mv;
           groups[gKey].fee += s.fee;
           groups[gKey].items.push(_.extend({}, s, {
-            contextLabel: groupMode === "account" ? s.instName : s.acctName
+            contextLabel: groupMode === "acctType" ? (s.instName + " — " + s.acctName) : s.instName
           }));
         });
 
-        Object.keys(groups)
+        var sortedGroups = Object.keys(groups)
           .map(function (k) { return groups[k]; })
-          .sort(function (a, b) { return b.fee - a.fee || b.mv - a.mv; })
-          .forEach(function (g) {
-            var isCollapsed = !!collapsedGroups[g.key];
-            var wMer = g.mv > 0 ? (g.fee / g.mv) * 100 : 0;
-            var currFeePool = (totalsByCurr[g.curr] && totalsByCurr[g.curr].fee) || 0;
-            var groupShare = currFeePool > 0 ? (g.fee / currFeePool) * 100 : 0;
+          .sort(function (a, b) { return b.fee - a.fee || b.mv - a.mv; });
 
-            var $hdr = $('<tr class="group-header"></tr>').attr("data-gkey", g.key);
-            $hdr.append('<td class="left" colspan="2"><span class="chevron">' + (isCollapsed ? "▶" : "▼") + '</span>' + _.escape(g.key) + ' <span class="pill">' + g.items.length + '</span></td>');
-            $hdr.append('<td>' + fmtMoney(g.mv, g.curr) + '</td>');
-            $hdr.append('<td>' + wMer.toFixed(3) + '%</td>');
-            $hdr.append('<td>' + fmtMoney(g.fee, g.curr) + '/yr</td>');
-            $hdr.append('<td><span class="share-txt">' + groupShare.toFixed(1) + '%</span></td>');
-            $tbody.append($hdr);
+        sortedGroups.forEach(function (g) {
+          currentGroupKeys.push(g.key);
+          var isExpanded = !!expandedGroups[g.key];
+          var wMer = g.mv > 0 ? (g.fee / g.mv) * 100 : 0;
+          var currFeePool = (totalsByCurr[g.curr] && totalsByCurr[g.curr].fee) || 0;
+          var groupShare = currFeePool > 0 ? (g.fee / currFeePool) * 100 : 0;
 
-            if (!isCollapsed) {
-              sortRows(g.items).forEach(function (r) {
-                $tbody.append(buildRowHtml(r));
-              });
-            }
-          });
+          var typeBadge = g.badgeType ? " " + acctTypePillHtml(g.badgeType, g.badgeCat) : "";
+          var $hdr = $('<tr class="group-header"></tr>').attr("data-gkey", g.key);
+          $hdr.append('<td class="left" colspan="3"><span class="chevron">' + (isExpanded ? "▼" : "▶") + '</span>' + _.escape(g.key) + typeBadge + ' <span class="pill">' + g.items.length + '</span></td>');
+          $hdr.append('<td>' + fmtMoney(g.mv, g.curr) + '</td>');
+          $hdr.append('<td>' + wMer.toFixed(3) + '%</td>');
+          $hdr.append('<td>' + fmtMoney(g.fee, g.curr) + '/yr</td>');
+          $hdr.append('<td><span class="share-txt">' + groupShare.toFixed(1) + '%</span></td>');
+          $tbody.append($hdr);
+
+          if (isExpanded) {
+            sortRows(g.items).forEach(function (r) {
+              $tbody.append(buildRowHtml(r));
+            });
+          }
+        });
+
+        var anyExpanded = currentGroupKeys.some(function (k) { return !!expandedGroups[k]; });
+        $("#toggle-all-btn").text(anyExpanded ? "Collapse All" : "Expand All");
       }
     }
 
     var addon, addonOptions;
 
     $(function () {
+      if (typeof Addon === "undefined") {
+        $("#status").text("Error: Wealthica Addon SDK failed to load.");
+        return;
+      }
+
       addon = new Addon();
 
       function getQueryFromOptions(options) {
@@ -569,9 +698,13 @@
         $("#status").text("Fetching positions and institutions...");
 
         var query = getQueryFromOptions(addonOptions);
+        var instPromise = (addon.api && typeof addon.api.getInstitutions === "function")
+          ? addon.api.getInstitutions(query).catch(function () { return []; })
+          : Promise.resolve([]);
+
         Promise.all([
           addon.api.getPositions(query),
-          addon.api.getInstitutions(query)
+          instPromise
         ])
           .then(function (results) {
             rawPositions = results[0] || [];
@@ -581,29 +714,37 @@
             $("#status").text("Updated " + new Date().toLocaleTimeString());
           })
           .catch(function (err) {
-            $("#status").text("Error: " + (err.message || err));
+            $("#status").text("Error: " + (err && err.message ? err.message : String(err)));
           })
           .finally(function () {
             $("#refresh-btn").removeAttr("disabled");
           });
       }
 
-      // Grouping segmented buttons
       $(".seg-btn").on("click", function () {
         $(".seg-btn").removeClass("active");
         $(this).addClass("active");
         groupMode = $(this).data("group");
+        expandedGroups = {};
         render();
       });
 
-      // Collapse/expand group rows
       $("#holdings-body").on("click", "tr.group-header", function () {
         var key = $(this).attr("data-gkey");
-        collapsedGroups[key] = !collapsedGroups[key];
+        expandedGroups[key] = !expandedGroups[key];
         render();
       });
 
-      // Sortable headers
+      $("#toggle-all-btn").on("click", function () {
+        var anyExpanded = currentGroupKeys.some(function (k) { return !!expandedGroups[k]; });
+        if (anyExpanded) {
+          expandedGroups = {};
+        } else {
+          currentGroupKeys.forEach(function (k) { expandedGroups[k] = true; });
+        }
+        render();
+      });
+
       $("th.sortable").on("click", function () {
         var field = $(this).data("sort");
         if (sortField === field) sortDir *= -1;
@@ -615,9 +756,8 @@
         render();
       });
 
-      // Filters
       $("#search-input").on("input", render);
-      $("#inst-filter, #acct-filter, #curr-filter, #hide-zero-chk").on("change", render);
+      $("#type-filter, #inst-filter, #curr-filter, #hide-zero-chk").on("change", render);
 
       addon.on("init", function (options) {
         addonOptions = options;
